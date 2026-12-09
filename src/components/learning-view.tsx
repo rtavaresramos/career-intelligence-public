@@ -1,4 +1,17 @@
-import { Badge, Banner, Button, Card, CardContent, CardHeader, CardTitle } from '@personal-platform/ui';
+import {
+  Badge,
+  Banner,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@personal-platform/ui';
 import {
   ArrowLeft,
   ArrowRight,
@@ -115,19 +128,24 @@ export function LearningView() {
                   Learning Track
                 </span>
                 {LEARNING_TRACKS.length > 1 && (
-                  <select
-                    aria-label="Select learning track"
+                  <Select
                     value={track.id}
-                    onChange={(event) => {
+                    onValueChange={(value) => {
                       setPlaying(false);
-                      setTrackId(event.target.value);
+                      setTrackId(value);
                     }}
-                    className="rounded-md border border-hairline bg-surface px-2 py-1 text-xs text-foreground"
                   >
-                    {LEARNING_TRACKS.map((entry) => (
-                      <option key={entry.id} value={entry.id}>{entry.title}</option>
-                    ))}
-                  </select>
+                    <SelectTrigger aria-label="Select learning track" className="h-8 w-[220px] text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {LEARNING_TRACKS.map((entry) => (
+                        <SelectItem key={entry.id} value={entry.id}>
+                          {entry.title}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 )}
               </div>
               <h2 className="text-xl font-semibold tracking-tight text-foreground">{track.title}</h2>

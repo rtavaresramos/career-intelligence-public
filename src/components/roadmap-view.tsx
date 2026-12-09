@@ -13,6 +13,11 @@ import {
   FilterPills,
   Input,
   ProgressBar,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@personal-platform/ui';
 import { Minus, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import {
@@ -506,23 +511,29 @@ export function RoadmapView({ repository, applications = [] }: RoadmapViewProps)
                     aria-label={`Add a new task in ${phase.shortLabel}`}
                     className="min-w-[220px] flex-1"
                   />
-                  <select
-                    aria-label={`Task category in ${phase.shortLabel}`}
+                  <Select
                     value={draft.tag}
-                    onChange={(event) =>
+                    onValueChange={(value) =>
                       setDrafts((prev) => ({
                         ...prev,
-                        [phase.id]: { ...prev[phase.id], tag: event.target.value as RoadmapTag },
+                        [phase.id]: { ...prev[phase.id], tag: value as RoadmapTag },
                       }))
                     }
-                    className="h-9 rounded-lg border border-hairline bg-background px-2.5 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    {TAG_OPTIONS.map((tag) => (
-                      <option key={tag} value={tag}>
-                        {tag}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger
+                      aria-label={`Task category in ${phase.shortLabel}`}
+                      className="h-9 w-[150px] text-xs"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {TAG_OPTIONS.map((tag) => (
+                        <SelectItem key={tag} value={tag}>
+                          {tag}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <Button type="submit" size="sm" variant="outline" disabled={!draft.title.trim()}>
                     <Plus className="size-3.5" aria-hidden="true" />
                     Add
