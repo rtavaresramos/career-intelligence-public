@@ -186,7 +186,7 @@ export function AppViewSwitch({
       />
     );
   } else if (route === LEARNING_ROUTE) {
-    view = <LearningView />;
+    view = <LearningView profile={profile} />;
   } else if (route === OVERVIEW_ROUTE) {
     view = (
       <OverviewView

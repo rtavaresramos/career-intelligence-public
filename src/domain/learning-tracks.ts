@@ -1,3 +1,5 @@
+import type { CareerTrackId } from './ai-field-guide.ts';
+
 export interface LearningMaterial {
   label: string;
   url: string;
@@ -21,6 +23,7 @@ export interface LearningModule {
 
 export interface LearningTrack {
   id: string;
+  careerTrackId?: CareerTrackId;
   title: string;
   description: string;
   modules: LearningModule[];
@@ -224,6 +227,108 @@ export const LEARNING_TRACKS: readonly LearningTrack[] = [
             'freeCodeCamp',
             'Study fine-tuning after you have evaluations to measure whether it improves your agent.',
             42986,
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'frontend-to-ai',
+    careerTrackId: 'frontend-to-ai',
+    title: 'Frontend / Full-Stack → AI Engineer',
+    description: 'Core 20% = 80% transition path from TypeScript/React into production AI engineering (grounded in the AI Engineering Field Guide).',
+    modules: [
+      {
+        title: '1. Backend & AI APIs',
+        lessons: [
+          video(
+            '7AMjmCTumuo',
+            'Python FastAPI Tutorial, Part 1',
+            'Corey Schafer',
+            'Pair your TypeScript/Node.js BFF skills with FastAPI to expose clean, typed AI endpoints.',
+            1433,
+          ),
+          video(
+            'kgCrUtTO3sQ',
+            '21 AI Engineering Concepts',
+            'Jam With AI',
+            'Build a mental map of structured outputs, tool calling, RAG, agents, and evaluation.',
+            2496,
+            ['Chapter index', 'https://zolotube.com/watch?v=kgCrUtTO3sQ'],
+          ),
+        ],
+      },
+      {
+        title: '2. RAG, Embeddings & Hybrid Search',
+        lessons: [
+          video(
+            'wd7TZ4w1mSw',
+            'RAG from Scratch - Part 1',
+            'LangChain',
+            'Learn chunking, embeddings, and retrieval pipelines before adding framework abstractions.',
+            313,
+            ['Official notebooks', 'https://github.com/langchain-ai/rag-from-scratch'],
+          ),
+          course(
+            'llm-zoomcamp-track',
+            'https://github.com/DataTalksClub/llm-zoomcamp',
+            'LLM Zoomcamp - End-to-End RAG & Vector Search',
+            'DataTalks.Club',
+            'Hands-on open-source curriculum covering search engines, vector DBs, evaluation, and monitoring.',
+            20 * 3600,
+          ),
+        ],
+      },
+      {
+        title: '3. Agents, MCP & Production Patterns',
+        lessons: [
+          video(
+            'sNvuH-iTi4c',
+            'AI Agents in 38 Minutes',
+            'Marina Wyss',
+            'Understand planning, tool use, and when a simple workflow beats a full autonomous agent.',
+            2286,
+          ),
+          video(
+            'tzrwxLNHtRY',
+            'Model Context Protocol Clearly Explained',
+            'Codebasics',
+            'Connect AI apps cleanly to external tools and local/enterprise data via MCP.',
+            904,
+          ),
+          video(
+            'sKzL0wSN9vQ',
+            'How a Production AI Agent System Actually Works',
+            'Jam With AI',
+            'See how UI, backend orchestration, memory, and observability fit together end-to-end.',
+            701,
+          ),
+        ],
+      },
+      {
+        title: '4. Evaluation & Hiring Differentiators',
+        lessons: [
+          course(
+            'evaluating-agents-track',
+            'https://www.deeplearning.ai/courses/evaluating-ai-agents',
+            'Evaluating AI Agents (69% AI-First Hiring Signal)',
+            'DeepLearning.AI',
+            'Build golden datasets and automated evals — the #1 differentiator in 2026 interviews and take-homes.',
+            136 * 60,
+          ),
+          video(
+            'cvPEiPt7HXo',
+            'Large Language Model Operations (LLMOps) Explained',
+            'IBM Technology',
+            'Master latency, token cost tracking, prompt versioning, and production monitoring.',
+            415,
+          ),
+          video(
+            '0jCss9xfOiw',
+            'AI System Design: 7 Patterns Explained in 17 Minutes',
+            'Jam With AI',
+            'Prepare for AI System Design interviews with caching, routing, fallbacks, and guardrails.',
+            1031,
           ),
         ],
       },
