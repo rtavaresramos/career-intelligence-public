@@ -20,8 +20,20 @@ h4 {
 
 .ci-shell {
   max-width: 1520px;
+  min-height: 100dvh;
   margin-inline: auto;
-  padding: 20px clamp(16px, 3vw, 40px) 48px;
+  padding: 20px clamp(16px, 3vw, 40px) 40px;
+}
+
+/* Full-bleed workspace width and height when viewing the Applications Kanban board */
+.ci-shell:has(.ci-job-board) {
+  max-width: none;
+  padding: 16px clamp(12px, 1.5vw, 24px) 20px;
+}
+
+.ci-job-board {
+  flex: 1 1 auto;
+  min-height: calc(100dvh - 160px);
 }
 
 .ci-jd-body {
