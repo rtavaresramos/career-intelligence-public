@@ -1,0 +1,19 @@
+{
+  "version": "1.0.0-tech-pt-en",
+  "terms": [
+    ["TypeScript", "TS"], ["JavaScript", "JS", "ECMAScript"], ["Python"], ["Java"], ["Go", "Golang"], ["Rust"],
+    ["C#","C Sharp"], ["C++"], ["Ruby"], ["PHP"], ["Kotlin"], ["Swift"],
+    ["React", "React.js", "ReactJS"], ["Vue", "Vue.js", "VueJS"], ["Angular"], ["Svelte"], ["Next.js", "NextJS"],
+    ["Node.js", "NodeJS", "Node JS"], ["Express"], ["FastAPI"], ["Django"], ["Flask"], ["Spring Boot"], [".NET", "dotnet"],
+    ["HTML", "HTML5"], ["CSS", "CSS3"], ["Tailwind", "Tailwind CSS"], ["Design System", "sistema de design"],
+    ["Acessibilidade", "Accessibility", "WCAG", "a11y"],
+    ["SQL"], ["PostgreSQL", "Postgres"], ["MySQL"], ["SQLite"], ["Redis"], ["MongoDB"],
+    ["AWS", "Amazon Web Services"], ["Google Cloud", "GCP"], ["Azure"], ["Docker"], ["Kubernetes", "K8s"], ["Terraform"],
+    ["CI/CD", "continuous integration", "integração contínua"], ["Git"], ["Linux"],
+    ["REST", "RESTful"], ["GraphQL"], ["OAuth", "OAuth2", "OAuth 2.0"], ["Observabilidade", "Observability", "OpenTelemetry"],
+    ["Playwright"], ["Cypress"], ["Jest"], ["Vitest"], ["Testes automatizados", "automated testing"],
+    ["Pandas"], ["NumPy"], ["Machine Learning", "aprendizado de máquina"], ["Power BI"], ["Tableau"],
+    ["Product Discovery", "descoberta de produto"], ["Pesquisa com usuários", "user research"], ["Figma"],
+    ["Scrum"], ["Kanban"], ["Análise de dados", "data analysis"], ["Gestão de stakeholders", "stakeholder management"]
+  ]
+}

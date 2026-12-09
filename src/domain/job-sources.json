@@ -1,0 +1,13 @@
+[
+  { "id": "linkedin", "name": "LinkedIn", "mode": "Importação assistida" },
+  { "id": "xing", "name": "Xing", "mode": "Importação assistida" },
+  { "id": "stepstone", "name": "StepStone", "mode": "Importação assistida" },
+  { "id": "wellfound", "name": "Wellfound", "mode": "Importação assistida" },
+  { "id": "indeed", "name": "Indeed", "mode": "Importação assistida" },
+  { "id": "glassdoor", "name": "Glassdoor", "mode": "Importação assistida" },
+  { "id": "greenhouse", "name": "Greenhouse", "mode": "API/Feed oficial" },
+  { "id": "lever", "name": "Lever", "mode": "API/Feed oficial" },
+  { "id": "ashby", "name": "Ashby", "mode": "API/Feed oficial" },
+  { "id": "remotive", "name": "Remotive", "mode": "API/Feed oficial" },
+  { "id": "arbeitnow", "name": "Arbeitnow", "mode": "API/Feed oficial" }
+]

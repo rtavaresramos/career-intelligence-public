@@ -1,0 +1,24 @@
+{
+  "id": "chatcmpl-synthetic-apinex",
+  "object": "chat.completion",
+  "created": 1795968000,
+  "model": "gpt-6-luna",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"requirements\":[{\"id\":\"sql\",\"required\":true},{\"id\":\"python\",\"required\":true}],\"supportedClaims\":[{\"statement\":\"Built SQL reports.\",\"source\":\"C\",\"anchor\":\"Built SQL reports.\"}],\"gaps\":[\"python\"],\"clarifyingQuestions\":[\"Can you describe a project that used Python?\"],\"abstention\":false}",
+        "refusal": null
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1200,
+    "completion_tokens": 450,
+    "total_tokens": 1650,
+    "completion_tokens_details": { "reasoning_tokens": 150 },
+    "cost_tokens": 124
+  }
+}

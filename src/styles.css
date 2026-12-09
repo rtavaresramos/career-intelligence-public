@@ -1,0 +1,146 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@personal-platform/ui/theme.css";
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display), sans-serif;
+}
+
+.ci-shell {
+  max-width: 1520px;
+  margin-inline: auto;
+  padding: 20px clamp(16px, 3vw, 40px) 48px;
+}
+
+.ci-jd-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+
+.ci-job-board [role="button"][draggable]:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: -3px;
+}
+
+.ci-source-switch[data-state="unchecked"] {
+  border-color: var(--foreground);
+}
+
+@keyframes ci-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.ci-enter,
+.ci-enter-1,
+.ci-enter-2,
+.ci-enter-3 {
+  animation: ci-enter 300ms ease-out both;
+}
+
+.ci-enter-1 { animation-delay: 0ms; }
+.ci-enter-2 { animation-delay: 100ms; }
+.ci-enter-3 { animation-delay: 200ms; }
+
+/* BoardHeader has no className hook; the shell targets its own first header once. */
+.ci-shell > header {
+  animation: ci-enter 300ms ease-out both;
+  animation-delay: 0ms;
+}
+
+/* Both icons stay mounted; only opacity/filter/scale move. */
+.ci-crossfade {
+  transition-property: opacity, filter, scale;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ci-enter,
+  .ci-enter-1,
+  .ci-enter-2,
+  .ci-enter-3,
+  .ci-shell > header {
+    animation: none !important;
+  }
+  .ci-crossfade {
+    transition: none !important;
+  }
+}
+
+/* Split the open source from the contiguous cards above and below it. */
+.ci-source-card {
+  transition: margin-block 240ms ease, border-radius 240ms ease;
+}
+
+.ci-source-card:not([data-group-start="true"]):not([data-expanded="true"]) {
+  border-top: 0;
+}
+
+.ci-source-card[data-group-start="true"],
+.ci-source-card[data-expanded="true"] {
+  border-start-start-radius: var(--radius-card);
+  border-start-end-radius: var(--radius-card);
+}
+
+.ci-source-card[data-group-end="true"],
+.ci-source-card[data-expanded="true"] {
+  border-end-start-radius: var(--radius-card);
+  border-end-end-radius: var(--radius-card);
+}
+
+.ci-source-card[data-expanded="true"] {
+  margin-block: 0.6rem;
+}
+
+.ci-source-card-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 260ms cubic-bezier(0.2, 0.75, 0.25, 1), opacity 180ms ease;
+}
+
+.ci-source-card[data-expanded="true"] .ci-source-card-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ci-source-card,
+  .ci-source-card-panel {
+    transition: none;
+  }
+}
+
+
+/* Stacked Kanban cards: reveal the full card on hover/focus cleanly above sibling cards */
+.ci-job-board div[style*="transform-origin"] {
+  isolation: isolate;
+}
+.ci-job-board div[style*="transform-origin"]:hover,
+.ci-job-board div[style*="transform-origin"]:focus-within {
+  z-index: 90 !important;
+  transform: translateY(-6px) scale(1) !important;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.78) !important;
+}

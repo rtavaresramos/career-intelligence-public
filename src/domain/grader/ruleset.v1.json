@@ -1,0 +1,24 @@
+{
+  "rubric_version": "1.0.0",
+  "schemaVersion": "1.1.0",
+  "taxonomyVersion": "1.0.0-tech-pt-en",
+  "dimensions": [
+    { "id": "jd_relevance", "label": "Requisitos da vaga", "maxPoints": 35 },
+    { "id": "impact_experience", "label": "Experience and results", "maxPoints": 25 },
+    { "id": "structure_ats", "label": "Estrutura e legibilidade", "maxPoints": 20 },
+    { "id": "contact_completeness", "label": "Dados de contato", "maxPoints": 10 },
+    { "id": "hygiene_consistency", "label": "Clarity and consistency", "maxPoints": 10 }
+  ],
+  "jobDescription": { "minimum": 80, "warnBelow": 120, "maximum": 50000 },
+  "documentMaximum": 50000,
+  "requirementWeights": { "must_have": 2, "nice_to_have": 1 },
+  "length": { "cv": [350,1100], "letter": [180,450] },
+  "structure": { "textSubtotal": 15, "maxPoints": 20 },
+  "combined": { "cv": 75, "letter": 25 },
+  "bands": [
+    { "threshold": 85, "label": "Pronto" },
+    { "threshold": 70, "label": "Bom" },
+    { "threshold": 50, "label": "Review needed" },
+    { "threshold": 0, "label": "Desalinhado" }
+  ]
+}
