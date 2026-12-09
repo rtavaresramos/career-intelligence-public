@@ -45,6 +45,7 @@ import type { HiringContact } from '../domain/hiring-contact.ts';
 import { preparedText } from '../domain/prepared-documents.ts';
 import type { Profile, ProfileState } from '../domain/profile.ts';
 import { ApplicationQualityCard } from './application-quality-card.tsx';
+import { AiCookingStatus, ensureMinDuration } from './ai-cooking-status.tsx';
 import { ApplicationAssistantPanel } from './application-assistant-panel.tsx';
 import { HrScreenPlaybookCard } from './hr-screen-playbook-card.tsx';
 import { InterviewDrillCard } from './interview-drill-card.tsx';
@@ -366,8 +367,10 @@ export function JobDetail({
                       onClick={async () => {
                         setSummarizing(true);
                         setSummaryError(null);
+                        const startedAt = Date.now();
                         try {
                           await onSummarizeJob(job.id);
+                          await ensureMinDuration(startedAt, 820);
                           setJdView('summary');
                         } catch (error) {
                           setSummaryError(error instanceof Error ? error.message : 'Could not summarize this job description.');
@@ -394,7 +397,16 @@ export function JobDetail({
                   {summaryError}
                 </p>
               )}
-              {job.jobDescription.trim() ? (
+              {summarizing ? (
+                <AiCookingStatus
+                  steps={[
+                    'Scanning job requirements & stack…',
+                    'Extracting responsibilities & watchouts…',
+                    'Structuring executive summary…',
+                  ]}
+                  stepIntervalMs={280}
+                />
+              ) : job.jobDescription.trim() ? (
                 jdView === 'summary' && job.jobSummary ? (
                   <div className="grid max-w-[75ch] gap-4 text-sm leading-relaxed text-foreground">
                     {job.jobSummary.split(/\n{2,}/).map((block, index) => {

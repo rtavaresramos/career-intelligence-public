@@ -15,6 +15,7 @@ import * as React from 'react';
 import { isPreparationStatus } from '../domain/application-preparation.ts';
 import { findDuplicateJob } from '../domain/duplicate-job.ts';
 import { getPersonalApi } from '../domain/personal-api-registry.ts';
+import { AiCookingStatus, ensureMinDuration } from './ai-cooking-status.tsx';
 import type { HiringContact } from '../domain/hiring-contact.ts';
 import {
   JOB_STATUSES,
@@ -125,12 +126,14 @@ export function JobModal({
     setFieldErrors({});
     setSubmitError(null);
     setImportNotice(null);
+    const startedAt = Date.now();
     try {
       const api = getPersonalApi();
       if (!api) {
         throw new Error('Automatic URL import requires local workspace mode. You can continue manually.');
       }
       const { ok, data: payload } = await api.importJobUrl(trimmed);
+      await ensureMinDuration(startedAt, 950);
       if (!ok || !payload?.extracted) {
         throw new Error((typeof payload?.error === 'string' && payload.error) || 'Could not import this URL automatically. You can continue manually.');
       }
@@ -295,6 +298,16 @@ export function JobModal({
               <FormErrorMessage>{fieldErrors.sourceUrl}</FormErrorMessage>
             )}
           </FormField>
+          {importing && (
+            <AiCookingStatus
+              steps={[
+                'Connecting to job listing…',
+                'Extracting role, tech stack & hiring contact…',
+                'Structuring job details for review…',
+              ]}
+              stepIntervalMs={320}
+            />
+          )}
 
           <div className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-surface-elevated/40 px-3.5 py-2.5 text-xs text-muted-foreground">
             <span className="flex items-center gap-2">
@@ -407,6 +420,16 @@ export function JobModal({
               <FormErrorMessage>{fieldErrors.sourceUrl}</FormErrorMessage>
             )}
           </FormField>
+          {importing && (
+            <AiCookingStatus
+              steps={[
+                'Connecting to job listing…',
+                'Extracting role, tech stack & hiring contact…',
+                'Structuring job details for review…',
+              ]}
+              stepIntervalMs={320}
+            />
+          )}
 
           <FormField id="job-description" hasError={Boolean(fieldErrors.jobDescription)}>
             <FormLabel requiredIndicator>Job description</FormLabel>
