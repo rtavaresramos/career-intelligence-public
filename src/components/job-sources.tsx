@@ -1,4 +1,3 @@
-import { Button } from '@personal-platform/ui';
 import * as React from 'react';
 import { AssistedImportPrompt } from './assisted-import-prompt.tsx';
 import sources from '../domain/job-sources.json';
@@ -8,10 +7,10 @@ import type { ApplicationMode } from '../domain/types.ts';
 interface JobSourcesProps {
   mode: ApplicationMode;
   profile?: ProfileSummary;
-  onCapture: () => void;
+  onCapture?: () => void;
 }
 
-export function JobSources({ mode, profile, onCapture }: JobSourcesProps) {
+export function JobSources({ mode, profile }: JobSourcesProps) {
   const [expandedSource, setExpandedSource] = React.useState<string | null>(null);
 
   const expandedIndex = sources.findIndex(({ id }) => id === expandedSource);
@@ -26,7 +25,6 @@ export function JobSources({ mode, profile, onCapture }: JobSourcesProps) {
           </p>
           {mode === 'demo' && <p className="text-sm text-muted-foreground">The demo prompt uses fictional listings.</p>}
         </div>
-        <Button type="button" variant="glass" onClick={onCapture}>Add a job from a listing</Button>
       </header>
       <div className="grid">
         {sources.map((source, index) => (

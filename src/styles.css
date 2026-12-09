@@ -134,13 +134,26 @@ h4 {
 }
 
 
-/* Stacked Kanban cards: reveal the full card on hover/focus cleanly above sibling cards */
+/* Stacked Kanban cards: smooth elevation without square shadow artifacts or sibling flicker */
 .ci-job-board div[style*="transform-origin"] {
   isolation: isolate;
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 180ms ease !important;
 }
 .ci-job-board div[style*="transform-origin"]:hover,
 .ci-job-board div[style*="transform-origin"]:focus-within {
   z-index: 90 !important;
-  transform: translateY(-6px) scale(1) !important;
-  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.78) !important;
+  transform: translateY(-4px) scale(1) !important;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.72));
+}
+
+/* Prevent card tag/location chips from abruptly slicing text mid-character */
+.ci-job-board [data-slot="badge"],
+.ci-job-board span[class*="rounded-full"][class*="border"],
+.ci-job-board span[class*="rounded-md"][class*="border"] {
+  max-width: 136px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

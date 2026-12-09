@@ -24,6 +24,28 @@ export interface JobBoardDataInput {
   query: string;
 }
 
+function formatLocationChip(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  const modeMatch = trimmed.match(/\b(remote|hybrid|on[- ]?site)\b/i);
+  const mode = modeMatch
+    ? modeMatch[1].charAt(0).toUpperCase() + modeMatch[1].slice(1).toLowerCase()
+    : null;
+  const cleanedBase = trimmed
+    .replace(/\((?:remote|hybrid|on[- ]?site)[^)]*\)/gi, '')
+    .replace(/[·\-–|]\s*(?:remote|hybrid|on[- ]?site)\b/gi, '')
+    .replace(/\bmetropolitan area\b/gi, '')
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  // Deduplicate repeated city names like "Berlin, Berlin, Germany"
+  const uniqueParts = cleanedBase.filter(
+    (part, idx) => cleanedBase.findIndex((other) => other.toLowerCase() === part.toLowerCase()) === idx,
+  );
+  const primary = uniqueParts[0] || trimmed;
+  return mode ? `${primary} · ${mode}` : primary;
+}
+
 export function useJobBoardData({
   applications,
   preferenceSignals,
@@ -69,7 +91,10 @@ export function useJobBoardData({
           cards: jobs.map((job) => {
             const ranked = rankedById.get(job.id);
             const tags: string[] = [];
-            if (job.location) tags.push(job.location);
+            if (job.location) {
+              const shortLoc = formatLocationChip(job.location);
+              if (shortLoc) tags.push(shortLoc);
+            }
             if (status === 'Para avaliar' && ranked?.hardExcluded) {
               tags.push('Abaixo do piso salarial');
             } else if (status === 'Para avaliar' && ranked && ranked.delta >= 4) {
