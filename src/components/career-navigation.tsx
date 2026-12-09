@@ -6,6 +6,7 @@ import type {
 } from '../domain/onboarding-journey.ts';
 import {
   BOARD_ROUTE,
+  LEARNING_ROUTE,
   OVERVIEW_ROUTE,
   PROFILE_ROUTE,
   ROADMAP_ROUTE,
@@ -67,6 +68,13 @@ export function CareerNavigation({
     {
       href: ROADMAP_ROUTE,
       label: 'Roadmap',
+      visible: true,
+      unlocked: true,
+      lockReason: undefined,
+    },
+    {
+      href: LEARNING_ROUTE,
+      label: 'Learning',
       visible: true,
       unlocked: true,
       lockReason: undefined,

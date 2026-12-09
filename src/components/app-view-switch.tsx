@@ -3,6 +3,7 @@ import type { PreparationAction } from '../domain/application-preparation.ts';
 import {
   GRADER_ROUTE,
   isProfileRoute,
+  LEARNING_ROUTE,
   OVERVIEW_ROUTE,
   profileSectionForRoute,
   ROADMAP_ROUTE,
@@ -22,6 +23,7 @@ import { CurriculumAnalysis } from './curriculum-analysis.tsx';
 import { JobBoard, type JobBoardProps } from './job-board.tsx';
 import { JobDetail } from './job-detail.tsx';
 import { JobPreparation, type JobPreparationProps } from './job-preparation.tsx';
+import { LearningView } from './learning-view.tsx';
 import { OverviewView } from './overview-view.tsx';
 import { ProfileLibrary } from './profile-library.tsx';
 import { RoadmapView } from './roadmap-view.tsx';
@@ -183,6 +185,8 @@ export function AppViewSwitch({
         applications={applications}
       />
     );
+  } else if (route === LEARNING_ROUTE) {
+    view = <LearningView />;
   } else if (route === OVERVIEW_ROUTE) {
     view = (
       <OverviewView

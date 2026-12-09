@@ -1,17 +1,19 @@
 export const OVERVIEW_ROUTE = '#/visao-geral';
 export const BOARD_ROUTE = '#/';
 export const ROADMAP_ROUTE = '#/roadmap';
+export const LEARNING_ROUTE = '#/learning';
 export const PROFILE_ROUTE = '#/perfil';
 export const SOURCES_ROUTE = '#/sources';
 export const GRADER_ROUTE = '#/grader';
 
-export type CareerTab = 'overview' | 'applications' | 'roadmap' | 'profile' | 'sources';
+export type CareerTab = 'overview' | 'applications' | 'roadmap' | 'learning' | 'profile' | 'sources';
 export type ProfileSection = 'documentos' | 'fontes';
 
 export const NAV_HREFS: Record<CareerTab, string> = {
   overview: OVERVIEW_ROUTE,
   applications: BOARD_ROUTE,
   roadmap: ROADMAP_ROUTE,
+  learning: LEARNING_ROUTE,
   profile: PROFILE_ROUTE,
   sources: SOURCES_ROUTE,
 };
@@ -57,6 +59,7 @@ export function tabForRoute(route: string): CareerTab | null {
   const path = pathOf(route);
   if (path === OVERVIEW_ROUTE) return 'overview';
   if (path === ROADMAP_ROUTE) return 'roadmap';
+  if (path === LEARNING_ROUTE) return 'learning';
   if (path === SOURCES_ROUTE) return 'sources';
   if (path === GRADER_ROUTE) return null;
   if (path === PROFILE_ROUTE || profileSectionForRoute(route)) return 'profile';
