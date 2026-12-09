@@ -110,7 +110,28 @@ export const AI_CLICHE_PHRASES = [
   'thrive in a collaborative',
   'leverage my',
   'leveraged a wide range',
+  'rich tapestry',
+  'ever-evolving landscape',
+  "in today's fast-paced",
+  'fostering a culture',
 ] as const;
+
+export function detectBannedDashes(text: string): string[] {
+  if (!text) return [];
+  const hits: string[] = [];
+  if (/\u2014/.test(text)) hits.push('em-dash (—)');
+  if (/--/.test(text)) hits.push('double hyphen (--)');
+  return hits;
+}
+
+export function deslopDashes(text: string): string {
+  if (!text) return text;
+  return text
+    // Replace spaced em-dash or double-hyphen with a clean single hyphen separator
+    .replace(/[ \t]*(?:\u2014|--)[ \t]*/g, ' - ')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/ +([,.;:!?])/g, '$1');
+}
 
 export function detectAiCliches(text: string): string[] {
   if (!text.trim()) return [];
@@ -247,7 +268,7 @@ export function evaluateApplicationQuality(
   nowMs = Date.now(),
 ): ApplicationQualityReport {
   const combinedText = `${cvText}\n${letterText ?? ''}`;
-  const aiCliches = detectAiCliches(combinedText);
+  const aiCliches = [...detectAiCliches(combinedText), ...detectBannedDashes(combinedText)];
   const templateLeaks = detectTemplateLeaks(combinedText);
   const internalJargon = detectInternalJargon(combinedText);
   const roleTrackDrift = detectRoleTrackDrift(job);

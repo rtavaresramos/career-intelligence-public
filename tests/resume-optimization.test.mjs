@@ -214,3 +214,34 @@ test('rejects a tailored cover letter whose score does not strictly improve over
   assert.deepEqual(result, { draft: null });
 });
 
+test('bans em-dashes and double hyphens in tailored resume/letter and deslops prepared text while preserving date ranges', async () => {
+  const optimize = createResumeOptimizer({
+    repository: { ...repository, profiles: { read: () => profileWithLetter } },
+    env,
+    revise: async () => ({
+      resume: [{ ...edits[0], text: 'Construí produtos — com TypeScript, React e PostgreSQL para mais de 200 clientes de teste.' }],
+      letter: [
+        { text: 'I am applying -- excited to join Private company.', sources: [] },
+        { text: 'I built web applications using React.', sources: ['letter'] },
+        { text: 'Thank you for your consideration.', sources: [] },
+      ],
+    }),
+  });
+  assert.deepEqual(await optimize('job'), { draft: null });
+
+  const cleaned = preparedText({
+    kind: 'cv',
+    title: 'Resume',
+    parts: [
+      {
+        text: 'Equipe A 2023–2025\nPortuguese — Native · English — C1\nBFF Anti-Spam — Balancing Abuse Prevention -- fast',
+        origin: 'v1',
+        referenceId: '1',
+      },
+    ],
+  });
+  assert.match(cleaned, /2023–2025/);
+  assert.doesNotMatch(cleaned, /\u2014|--/);
+  assert.match(cleaned, /Portuguese - Native/);
+});
+

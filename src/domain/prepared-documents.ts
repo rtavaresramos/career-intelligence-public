@@ -1,6 +1,7 @@
 import { emphasizeLetter } from './letter-emphasis.ts';
 import { selectResumeLayout } from './pdf/cv-pagination.ts';
 import { buildResumeLayout, resumeTextLines } from './curriculum-layout.ts';
+import { deslopDashes } from './application-quality-checks.ts';
 import { availableDocumentVersions } from './grader/document-versions.ts';
 import { readDocument } from './grader/normalizer.ts';
 import { evaluateDocuments } from './grader/scorer.ts';
@@ -49,7 +50,7 @@ export function stripEmojis(text: string): string {
 
 export function preparedText(document: PreparedDocument, emphasis = true): string {
   const raw = document.parts.map(part => [part.heading, part.text].filter(Boolean).join('\n')).join('\n\n');
-  const text = stripEmojis(raw);
+  const text = deslopDashes(stripEmojis(raw));
   const formatting = document.letterEmphasis;
   return emphasis && formatting ? emphasizeLetter(text, stripEmojis(formatting.company).trim(), formatting.skills) : text;
 }
