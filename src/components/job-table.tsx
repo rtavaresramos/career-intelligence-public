@@ -21,7 +21,7 @@ import {
   TableRow,
   TableMobileCard,
 } from '@personal-platform/ui';
-import { ArrowRight, Check, ExternalLink, MoreHorizontal, Pencil, Plus, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, ChevronRight, ExternalLink, MoreHorizontal, Pencil, Plus, X } from 'lucide-react';
 import * as React from 'react';
 import { isPreparationStatus } from '../domain/application-preparation.ts';
 import type { RankedApplication } from '../domain/preferences.ts';
@@ -58,6 +58,23 @@ export function JobTable({
   onClearSearch,
   onCreateNew,
 }: JobTableProps) {
+  const [collapsed, setCollapsed] = React.useState<Record<string, boolean>>({});
+
+  const groupedByStatus = React.useMemo(
+    () =>
+      JOB_STATUSES.map((status) => ({
+        status,
+        label: statusLabel(status),
+        dot: STATUS_META[status].statusDot,
+        jobs: applications.filter((job) => job.status === status),
+      })).filter((group) => group.jobs.length > 0),
+    [applications],
+  );
+
+  const toggleGroup = (status: JobStatus) => {
+    setCollapsed((prev) => ({ ...prev, [status]: !prev[status] }));
+  };
+
   if (applications.length === 0) {
     return (
       <EmptyState
@@ -98,65 +115,105 @@ export function JobTable({
   );
 
   return (
-    <div className="@container min-w-0">
-      <Table density="compact" containerClassName="hidden @min-[700px]:block" className="table-fixed">
-        <TableCaption className="sr-only">Lista de vagas em tabela</TableCaption>
-        <TableHeader>
-          <TableRow>
-            <TableHead scope="col">Cargo</TableHead>
-            <TableHead scope="col" className="w-[17%]">Empresa</TableHead>
-            <TableHead scope="col" className="w-32">Etapa</TableHead>
-            <TableHead scope="col" className="w-28 text-right">Atualizada em</TableHead>
-            <TableHead scope="col" numeric className="w-20">Eventos</TableHead>
-            <TableHead scope="col" className="w-16 text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {applications.map((job) => (
-            <TableRow key={job.id}>
-              <TableHead scope="row" className="align-middle font-sans text-foreground">
-                <div className="grid min-w-0 gap-0.5">
-                  {title(job)}
-                  {(job.location || belowFloor(job)) && (
-                    <div className="flex flex-wrap items-center gap-1.5 text-muted-foreground">
-                      {job.location && <span>{job.location}</span>}
-                      {belowFloor(job)}
-                    </div>
-                  )}
-                </div>
-              </TableHead>
-              <TableCell className="break-words">{job.company}</TableCell>
-              <TableCell>{stage(job)}</TableCell>
-              <TableCell className="whitespace-nowrap text-right font-mono text-muted-foreground tabular-nums">
-                <time dateTime={job.updatedAt}>{formatShortDate(job.updatedAt)}</time>
-              </TableCell>
-              <TableCellNumeric>{job.statusEvents.length}</TableCellNumeric>
-              <TableCell className="text-right">{actions(job)}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+    <div className="@container flex min-w-0 flex-col gap-5">
+      {groupedByStatus.map((group) => {
+        const isCollapsed = Boolean(collapsed[group.status]);
+        return (
+          <section key={group.status} className="flex min-w-0 flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => toggleGroup(group.status)}
+              aria-expanded={!isCollapsed}
+              className="flex w-full items-center justify-between gap-2 rounded-lg border border-hairline/80 bg-surface-elevated/50 px-3 py-2 text-left transition-colors hover:bg-surface-elevated"
+            >
+              <div className="flex items-center gap-2">
+                {isCollapsed ? (
+                  <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                )}
+                <span
+                  className="size-2 rounded-full"
+                  style={{ backgroundColor: group.dot }}
+                  aria-hidden="true"
+                />
+                <span className="text-xs font-semibold uppercase tracking-wide text-foreground">
+                  {group.label}
+                </span>
+                <Badge variant="outline" className="h-5 px-1.5 font-mono text-[11px]">
+                  {group.jobs.length}
+                </Badge>
+              </div>
+              <span className="text-[11px] text-muted-foreground">
+                {isCollapsed ? 'Expand' : 'Collapse'}
+              </span>
+            </button>
 
-      <ul aria-label="Lista de vagas" className="grid min-w-0 gap-2.5 @min-[700px]:hidden">
-        {applications.map((job) => (
-          <li key={job.id} className="min-w-0">
-            <TableMobileCard
-              title={title(job)}
-              value={actions(job)}
-              subtitle={
-                <div className="grid gap-1 whitespace-normal">
-                  <span>{[job.company, job.location].filter(Boolean).join(' · ')}</span>
-                  <span><time dateTime={job.updatedAt}>{formatShortDate(job.updatedAt)}</time>
-                    {' · '}{job.statusEvents.length} {job.statusEvents.length === 1 ? 'evento' : 'eventos'}
-                  </span>
-                  {belowFloor(job)}
-                </div>
-              }
-              metadata={stage(job)}
-            />
-          </li>
-        ))}
-      </ul>
+            {!isCollapsed && (
+              <>
+                <Table density="compact" containerClassName="hidden @min-[700px]:block" className="table-fixed">
+                  <TableCaption className="sr-only">{group.label} applications</TableCaption>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead scope="col">Role</TableHead>
+                      <TableHead scope="col" className="w-[18%]">Company</TableHead>
+                      <TableHead scope="col" className="w-44">Stage</TableHead>
+                      <TableHead scope="col" className="w-28 text-right">Updated</TableHead>
+                      <TableHead scope="col" numeric className="w-20">Events</TableHead>
+                      <TableHead scope="col" className="w-16 text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {group.jobs.map((job) => (
+                      <TableRow key={job.id}>
+                        <TableHead scope="row" className="align-middle font-sans text-foreground">
+                          <div className="grid min-w-0 gap-0.5">
+                            {title(job)}
+                            {(job.location || belowFloor(job)) && (
+                              <div className="flex flex-wrap items-center gap-1.5 text-muted-foreground">
+                                {job.location && <span>{job.location}</span>}
+                                {belowFloor(job)}
+                              </div>
+                            )}
+                          </div>
+                        </TableHead>
+                        <TableCell className="break-words">{job.company}</TableCell>
+                        <TableCell>{stage(job)}</TableCell>
+                        <TableCell className="whitespace-nowrap text-right font-mono text-muted-foreground tabular-nums">
+                          <time dateTime={job.updatedAt}>{formatShortDate(job.updatedAt)}</time>
+                        </TableCell>
+                        <TableCellNumeric>{job.statusEvents.length}</TableCellNumeric>
+                        <TableCell className="text-right">{actions(job)}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+
+                <ul aria-label={`${group.label} applications`} className="grid min-w-0 gap-2.5 @min-[700px]:hidden">
+                  {group.jobs.map((job) => (
+                    <li key={job.id} className="min-w-0">
+                      <TableMobileCard
+                        title={title(job)}
+                        value={actions(job)}
+                        subtitle={
+                          <div className="grid gap-1 whitespace-normal">
+                            <span>{[job.company, job.location].filter(Boolean).join(' · ')}</span>
+                            <span><time dateTime={job.updatedAt}>{formatShortDate(job.updatedAt)}</time>
+                              {' · '}{job.statusEvents.length} {job.statusEvents.length === 1 ? 'event' : 'events'}
+                            </span>
+                            {belowFloor(job)}
+                          </div>
+                        }
+                        metadata={stage(job)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }
