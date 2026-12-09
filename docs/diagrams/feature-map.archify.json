@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Career Intelligence feature map",
+    "output": "docs/diagrams/feature-map.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/rtavaresramos/career-intelligence-public.git",
+      "revision": "main"
+    }
+  },
+  "nodes": [
+    {
+      "id": "app",
+      "label": "Career Intelligence",
+      "sublabel": "Local-first job search workspace",
+      "sources": [
+        {
+          "path": "README.md"
+        }
+      ]
+    },
+    {
+      "id": "area_0",
+      "label": "Applications & Pipeline",
+      "sublabel": "9-stage Kanban, table & scroll memory",
+      "parent": "app",
+      "sources": [
+        {
+          "path": "src/components/job-board.tsx"
+        }
+      ]
+    },
+    {
+      "id": "feature_0_0",
+      "label": "URL import & duplicate guard",
+      "sublabel": "Multi-step modal, JSON-LD & LinkedIn IDs",
+      "parent": "area_0",
+      "sources": [
+        {
+          "path": "src/components/job-modal.tsx"
+        },
+        {
+          "path": "server/job-url-import.mjs"
+        },
+        {
+          "path": "src/domain/duplicate-job.ts"
+        }
+      ]
+    },
+    {
+      "id": "feature_0_1",
+      "label": "Assisted job import",
+      "sublabel": "Sources & desktop-agent prompt",
+      "parent": "area_0",
+      "sources": [
+        {
+          "path": "src/components/assisted-import-prompt.tsx"
+        },
+        {
+          "path": "src/components/sources-panel.tsx"
+        }
+      ]
+    },
+    {
+      "id": "feature_0_2",
+      "label": "Stacked Kanban & score rings",
+      "sublabel": "CV, Docs & Fit ratios + 3-star focus",
+      "parent": "area_0",
+      "sources": [
+        {
+          "path": "src/components/triage-kanban-card.tsx"
+        },
+        {
+          "path": "src/components/job-board.tsx"
+        }
+      ]
+    },
+    {
+      "id": "feature_0_3",
+      "label": "Post-apply outreach & Follow-up",
+      "sublabel": "Hiring contact, <=200-char LinkedIn note",
+      "parent": "area_0",
+      "sources": [
+        {
+          "path": "src/components/post-apply-outreach-card.tsx"
+        },
+        {
+          "path": "src/domain/hiring-contact.ts"
+        }
+      ]
+    },
+    {
+      "id": "area_1",
+      "label": "Profile, Evidence & Q&A",
+      "sublabel": "Reusable career memory",
+      "parent": "app",
+      "sources": [
+        {
+          "path": "server/profile-store.mjs"
+        }
+      ]
+    },
+    {
+      "id": "feature_1_0",
+      "label": "Profile evidence & Hybrid RAG",
+      "sublabel": "Semantic embeddings + lexical ranking",
+      "parent": "area_1",
+      "sources": [
+        {
+          "path": "src/domain/evidence-rag.ts"
+        },
+        {
+          "path": "server/local-embeddings.mjs"
+        }
+      ]
+    },
+    {
+      "id": "feature_1_1",
+      "label": "PDF document library",
+      "sublabel": "Supervised extraction & original PDF store",
+      "parent": "area_1",
+      "sources": [
+        {
+          "path": "src/components/profile-library.tsx"
+        },
+        {
+          "path": "server/profile-store.mjs"
+        }
+      ]
+    },
+    {
+      "id": "feature_1_2",
+      "label": "Saved Q&A bank",
+      "sublabel": "General & company-attached answers",
+      "parent": "area_1",
+      "sources": [
+        {
+          "path": "src/components/application-assistant-panel.tsx"
+        },
+        {
+          "path": "server/db.mjs"
+        }
+      ]
+    },
+    {
+      "id": "area_2",
+      "label": "Analysis & Preparation",
+      "sublabel": "Scoring, PDFs, TTS & Assistant",
+      "parent": "app",
+      "sources": [
+        {
+          "path": "src/domain/application-preparation.ts"
+        }
+      ]
+    },
+    {
+      "id": "feature_2_0",
+      "label": "Auto r\u00e9sum\u00e9 & semantic fit",
+      "sublabel": "Live score + local AI preference match",
+      "parent": "area_2",
+      "sources": [
+        {
+          "path": "src/components/curriculum-analysis.tsx"
+        },
+        {
+          "path": "src/components/job-preference-match.tsx"
+        }
+      ]
+    },
+    {
+      "id": "feature_2_1",
+      "label": "JD summary & neural TTS",
+      "sublabel": "Deterministic TL;DR + SQLite audio cache",
+      "parent": "area_2",
+      "sources": [
+        {
+          "path": "src/domain/jd-summary.ts"
+        },
+        {
+          "path": "src/components/read-aloud-button.tsx"
+        }
+      ]
+    },
+    {
+      "id": "feature_2_2",
+      "label": "Tailored CV & letter PDFs",
+      "sublabel": "Executive layout, quality checks & grader",
+      "parent": "area_2",
+      "sources": [
+        {
+          "path": "src/components/job-preparation.tsx"
+        },
+        {
+          "path": "src/domain/application-quality-checks.ts"
+        }
+      ]
+    },
+    {
+      "id": "feature_2_3",
+      "label": "Application Assistant & Playbook",
+      "sublabel": "macOS Vision OCR, local LLM & HR script",
+      "parent": "area_2",
+      "sources": [
+        {
+          "path": "server/application-assistant.mjs"
+        },
+        {
+          "path": "server/local-ocr.mjs"
+        },
+        {
+          "path": "src/domain/hr-screen-playbook.ts"
+        }
+      ]
+    },
+    {
+      "id": "area_3",
+      "label": "Demo & Local-First Runtime",
+      "sublabel": "Zero-cloud option & synthetic sandbox",
+      "parent": "app",
+      "sources": [
+        {
+          "path": "src/adapters/demo-storage.ts"
+        },
+        {
+          "path": "run.sh"
+        }
+      ]
+    },
+    {
+      "id": "feature_3_0",
+      "label": "Local AI mode (Ollama)",
+      "sublabel": "./run.sh --local (gemma4, qwen3-embed, phonon)",
+      "parent": "area_3",
+      "sources": [
+        {
+          "path": "run.sh"
+        },
+        {
+          "path": "server/bff.mjs"
+        }
+      ]
+    },
+    {
+      "id": "feature_3_1",
+      "label": "Synthetic browser demo",
+      "sublabel": "Isolated storage, fixtures & instant reset",
+      "parent": "area_3",
+      "sources": [
+        {
+          "path": "src/adapters/demo-storage.ts"
+        }
+      ]
+    }
+  ]
+}

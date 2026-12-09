@@ -1,0 +1,96 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Triage and track applications",
+    "output": "docs/flows/triage.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/rtavaresramos/career-intelligence-public.git",
+      "revision": "7b5bf412fa1b8a93018a1db1d1c2213c71cd86e8"
+    }
+  },
+  "mainPath": [
+    "review",
+    "accepted",
+    "tracked"
+  ],
+  "states": [
+    {
+      "id": "review",
+      "type": "start",
+      "label": "To review",
+      "sublabel": "Inspect the saved listing",
+      "sources": [
+        {
+          "path": "src/hooks/use-application-actions.ts"
+        },
+        {
+          "path": "src/domain/types.ts"
+        }
+      ]
+    },
+    {
+      "id": "accepted",
+      "type": "active",
+      "label": "In preparation",
+      "sublabel": "Accepted for follow-up",
+      "sources": [
+        {
+          "path": "src/hooks/use-application-actions.ts"
+        },
+        {
+          "path": "src/domain/types.ts"
+        }
+      ]
+    },
+    {
+      "id": "tracked",
+      "type": "success",
+      "label": "Track progress",
+      "sublabel": "Manage subsequent board stages",
+      "sources": [
+        {
+          "path": "src/hooks/use-application-actions.ts"
+        },
+        {
+          "path": "src/domain/types.ts"
+        }
+      ]
+    },
+    {
+      "id": "rejected",
+      "type": "failure",
+      "label": "Rejected",
+      "sublabel": "Decision recorded",
+      "sources": [
+        {
+          "path": "src/hooks/use-application-actions.ts"
+        },
+        {
+          "path": "src/domain/types.ts"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "path_0",
+      "from": "review",
+      "to": "accepted",
+      "label": "Accept job"
+    },
+    {
+      "id": "path_1",
+      "from": "accepted",
+      "to": "tracked",
+      "label": "Update status"
+    },
+    {
+      "id": "branch_0",
+      "from": "review",
+      "to": "rejected",
+      "label": "Reject job"
+    }
+  ]
+}

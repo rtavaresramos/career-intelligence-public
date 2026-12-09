@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Build the search profile",
+    "output": "docs/flows/profile.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/rtavaresramos/career-intelligence-public.git",
+      "revision": "7b5bf412fa1b8a93018a1db1d1c2213c71cd86e8"
+    }
+  },
+  "mainPath": [
+    "open",
+    "draft",
+    "saved"
+  ],
+  "states": [
+    {
+      "id": "open",
+      "type": "start",
+      "label": "Open profile editor",
+      "sublabel": "Review current details",
+      "sources": [
+        {
+          "path": "src/components/profile-editor-modal.tsx"
+        },
+        {
+          "path": "src/domain/onboarding-journey.ts"
+        }
+      ]
+    },
+    {
+      "id": "draft",
+      "type": "active",
+      "label": "Edit profile",
+      "sublabel": "Target roles, preferences, or background",
+      "sources": [
+        {
+          "path": "src/components/profile-editor-modal.tsx"
+        },
+        {
+          "path": "src/domain/onboarding-journey.ts"
+        }
+      ]
+    },
+    {
+      "id": "saved",
+      "type": "success",
+      "label": "Profile saved",
+      "sublabel": "Updated inputs available to other flows",
+      "sources": [
+        {
+          "path": "src/components/profile-editor-modal.tsx"
+        },
+        {
+          "path": "src/domain/onboarding-journey.ts"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "path_0",
+      "from": "open",
+      "to": "draft",
+      "label": "Start editing"
+    },
+    {
+      "id": "path_1",
+      "from": "draft",
+      "to": "saved",
+      "label": "Save changes"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Save or import a document",
+    "output": "docs/flows/documents.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/rtavaresramos/career-intelligence-public.git",
+      "revision": "7b5bf412fa1b8a93018a1db1d1c2213c71cd86e8"
+    }
+  },
+  "mainPath": [
+    "open",
+    "draft",
+    "review",
+    "saved"
+  ],
+  "states": [
+    {
+      "id": "open",
+      "type": "start",
+      "label": "Open Documents",
+      "sublabel": "Select a r\u00e9sum\u00e9 or letter",
+      "sources": [
+        {
+          "path": "src/components/profile-library.tsx"
+        },
+        {
+          "path": "server/profile-store.mjs"
+        }
+      ]
+    },
+    {
+      "id": "draft",
+      "type": "active",
+      "label": "Prepare document",
+      "sublabel": "Enter text or choose a PDF",
+      "sources": [
+        {
+          "path": "src/components/profile-library.tsx"
+        },
+        {
+          "path": "server/profile-store.mjs"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "type": "decision",
+      "label": "Review document",
+      "sublabel": "Check extracted text or edited content",
+      "sources": [
+        {
+          "path": "src/components/profile-library.tsx"
+        },
+        {
+          "path": "server/profile-store.mjs"
+        }
+      ]
+    },
+    {
+      "id": "saved",
+      "type": "success",
+      "label": "Document saved",
+      "sublabel": "Available for analysis",
+      "sources": [
+        {
+          "path": "src/components/profile-library.tsx"
+        },
+        {
+          "path": "server/profile-store.mjs"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "path_0",
+      "from": "open",
+      "to": "draft",
+      "label": "Add or edit"
+    },
+    {
+      "id": "path_1",
+      "from": "draft",
+      "to": "review",
+      "label": "Review content"
+    },
+    {
+      "id": "path_2",
+      "from": "review",
+      "to": "saved",
+      "label": "Save document"
+    },
+    {
+      "id": "branch_0",
+      "from": "review",
+      "to": "draft",
+      "label": "Correct document"
+    }
+  ]
+}

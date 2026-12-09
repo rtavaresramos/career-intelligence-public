@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Optimize a prepared r\u00e9sum\u00e9",
+    "output": "docs/flows/optimization.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/rtavaresramos/career-intelligence-public.git",
+      "revision": "7b5bf412fa1b8a93018a1db1d1c2213c71cd86e8"
+    }
+  },
+  "mainPath": [
+    "draft",
+    "review",
+    "saved"
+  ],
+  "states": [
+    {
+      "id": "draft",
+      "type": "start",
+      "label": "Review prepared r\u00e9sum\u00e9",
+      "sublabel": "Current score is below download threshold",
+      "sources": [
+        {
+          "path": "src/components/job-preparation.tsx"
+        },
+        {
+          "path": "server/bff.mjs"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "type": "decision",
+      "label": "Request optimization",
+      "sublabel": "Evaluate the candidate draft",
+      "sources": [
+        {
+          "path": "src/components/job-preparation.tsx"
+        },
+        {
+          "path": "server/bff.mjs"
+        }
+      ]
+    },
+    {
+      "id": "saved",
+      "type": "success",
+      "label": "Improved draft",
+      "sublabel": "Review the updated score",
+      "sources": [
+        {
+          "path": "src/components/job-preparation.tsx"
+        },
+        {
+          "path": "server/bff.mjs"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "path_0",
+      "from": "draft",
+      "to": "review",
+      "label": "Optimize r\u00e9sum\u00e9"
+    },
+    {
+      "id": "path_1",
+      "from": "review",
+      "to": "saved",
+      "label": "Use improved result"
+    },
+    {
+      "id": "branch_0",
+      "from": "review",
+      "to": "draft",
+      "label": "No improvement or request fails"
+    }
+  ]
+}

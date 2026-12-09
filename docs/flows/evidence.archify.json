@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Maintain profile evidence",
+    "output": "docs/flows/evidence.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/rtavaresramos/career-intelligence-public.git",
+      "revision": "7b5bf412fa1b8a93018a1db1d1c2213c71cd86e8"
+    }
+  },
+  "mainPath": [
+    "open",
+    "draft",
+    "saved"
+  ],
+  "states": [
+    {
+      "id": "open",
+      "type": "start",
+      "label": "Open evidence",
+      "sublabel": "Review saved examples",
+      "sources": [
+        {
+          "path": "src/components/profile-evidence-section.tsx"
+        },
+        {
+          "path": "src/components/profile-evidence-modal.tsx"
+        }
+      ]
+    },
+    {
+      "id": "draft",
+      "type": "active",
+      "label": "Edit evidence",
+      "sublabel": "Achievement or deliverable",
+      "sources": [
+        {
+          "path": "src/components/profile-evidence-section.tsx"
+        },
+        {
+          "path": "src/components/profile-evidence-modal.tsx"
+        }
+      ]
+    },
+    {
+      "id": "saved",
+      "type": "success",
+      "label": "Evidence saved",
+      "sublabel": "Reusable in job preparation",
+      "sources": [
+        {
+          "path": "src/components/profile-evidence-section.tsx"
+        },
+        {
+          "path": "src/components/profile-evidence-modal.tsx"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "path_0",
+      "from": "open",
+      "to": "draft",
+      "label": "Add or edit"
+    },
+    {
+      "id": "path_1",
+      "from": "draft",
+      "to": "saved",
+      "label": "Save evidence"
+    }
+  ]
+}

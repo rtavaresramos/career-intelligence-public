@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Explore and reset the demo",
+    "output": "docs/flows/demo.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/rtavaresramos/career-intelligence-public.git",
+      "revision": "7b5bf412fa1b8a93018a1db1d1c2213c71cd86e8"
+    }
+  },
+  "mainPath": [
+    "open",
+    "active",
+    "reset"
+  ],
+  "states": [
+    {
+      "id": "open",
+      "type": "start",
+      "label": "Open demo",
+      "sublabel": "Load synthetic workspace",
+      "sources": [
+        {
+          "path": "src/adapters/demo-storage.ts"
+        },
+        {
+          "path": "src/hooks/use-application-actions.ts"
+        }
+      ]
+    },
+    {
+      "id": "active",
+      "type": "active",
+      "label": "Explore demo",
+      "sublabel": "Edit or add example records",
+      "sources": [
+        {
+          "path": "src/adapters/demo-storage.ts"
+        },
+        {
+          "path": "src/hooks/use-application-actions.ts"
+        }
+      ]
+    },
+    {
+      "id": "reset",
+      "type": "success",
+      "label": "Demo reset",
+      "sublabel": "Synthetic defaults restored",
+      "sources": [
+        {
+          "path": "src/adapters/demo-storage.ts"
+        },
+        {
+          "path": "src/hooks/use-application-actions.ts"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "path_0",
+      "from": "open",
+      "to": "active",
+      "label": "Use demo"
+    },
+    {
+      "id": "path_1",
+      "from": "active",
+      "to": "reset",
+      "label": "Reset demo"
+    },
+    {
+      "id": "branch_0",
+      "from": "reset",
+      "to": "active",
+      "label": "Continue exploring"
+    }
+  ]
+}

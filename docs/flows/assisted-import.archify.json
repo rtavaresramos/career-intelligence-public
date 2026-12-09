@@ -1,0 +1,123 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Import jobs with a desktop agent",
+    "output": "docs/flows/assisted-import.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/rtavaresramos/career-intelligence-public.git",
+      "revision": "7b5bf412fa1b8a93018a1db1d1c2213c71cd86e8"
+    }
+  },
+  "mainPath": [
+    "open",
+    "prompt",
+    "agent",
+    "saved"
+  ],
+  "states": [
+    {
+      "id": "open",
+      "type": "start",
+      "label": "Choose sources",
+      "sublabel": "Set scope and search criteria",
+      "sources": [
+        {
+          "path": "src/components/sources-panel.tsx"
+        },
+        {
+          "path": "src/components/assisted-import-prompt.tsx"
+        }
+      ]
+    },
+    {
+      "id": "prompt",
+      "type": "active",
+      "label": "Prompt ready",
+      "sublabel": "Preview or copy",
+      "sources": [
+        {
+          "path": "src/components/sources-panel.tsx"
+        },
+        {
+          "path": "src/components/assisted-import-prompt.tsx"
+        }
+      ]
+    },
+    {
+      "id": "agent",
+      "type": "active",
+      "label": "Agent searches",
+      "sublabel": "Verify listings and avoid duplicates",
+      "sources": [
+        {
+          "path": "src/components/sources-panel.tsx"
+        },
+        {
+          "path": "src/components/assisted-import-prompt.tsx"
+        }
+      ]
+    },
+    {
+      "id": "saved",
+      "type": "success",
+      "label": "To review",
+      "sublabel": "Save through the local form",
+      "sources": [
+        {
+          "path": "src/components/sources-panel.tsx"
+        },
+        {
+          "path": "src/components/assisted-import-prompt.tsx"
+        }
+      ]
+    },
+    {
+      "id": "manual",
+      "type": "neutral",
+      "label": "Manual handoff",
+      "sublabel": "Agent returns listing fields",
+      "sources": [
+        {
+          "path": "src/components/sources-panel.tsx"
+        },
+        {
+          "path": "src/components/assisted-import-prompt.tsx"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "path_0",
+      "from": "open",
+      "to": "prompt",
+      "label": "Prepare prompt"
+    },
+    {
+      "id": "path_1",
+      "from": "prompt",
+      "to": "agent",
+      "label": "Paste into desktop agent"
+    },
+    {
+      "id": "path_2",
+      "from": "agent",
+      "to": "saved",
+      "label": "Add verified listing"
+    },
+    {
+      "id": "branch_0",
+      "from": "agent",
+      "to": "manual",
+      "label": "Local browser unavailable"
+    },
+    {
+      "id": "branch_1",
+      "from": "manual",
+      "to": "saved",
+      "label": "User saves listing"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Delete a saved application",
+    "output": "docs/flows/delete-job.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/rtavaresramos/career-intelligence-public.git",
+      "revision": "7b5bf412fa1b8a93018a1db1d1c2213c71cd86e8"
+    }
+  },
+  "mainPath": [
+    "open",
+    "review",
+    "removed"
+  ],
+  "states": [
+    {
+      "id": "open",
+      "type": "start",
+      "label": "Application selected",
+      "sublabel": "Open the delete dialog",
+      "sources": [
+        {
+          "path": "src/components/delete-confirm-modal.tsx"
+        },
+        {
+          "path": "src/hooks/use-application-actions.ts"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "type": "decision",
+      "label": "Confirm deletion",
+      "sublabel": "Review the selected job",
+      "sources": [
+        {
+          "path": "src/components/delete-confirm-modal.tsx"
+        },
+        {
+          "path": "src/hooks/use-application-actions.ts"
+        }
+      ]
+    },
+    {
+      "id": "removed",
+      "type": "success",
+      "label": "Job removed",
+      "sublabel": "Board reflects the deletion",
+      "sources": [
+        {
+          "path": "src/components/delete-confirm-modal.tsx"
+        },
+        {
+          "path": "src/hooks/use-application-actions.ts"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "path_0",
+      "from": "open",
+      "to": "review",
+      "label": "Request deletion"
+    },
+    {
+      "id": "path_1",
+      "from": "review",
+      "to": "removed",
+      "label": "Delete job"
+    },
+    {
+      "id": "branch_0",
+      "from": "review",
+      "to": "open",
+      "label": "Cancel deletion"
+    }
+  ]
+}

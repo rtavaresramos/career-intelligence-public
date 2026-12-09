@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Compare a r\u00e9sum\u00e9 with a job",
+    "output": "docs/flows/analysis.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/rtavaresramos/career-intelligence-public.git",
+      "revision": "7b5bf412fa1b8a93018a1db1d1c2213c71cd86e8"
+    }
+  },
+  "mainPath": [
+    "draft",
+    "review",
+    "saved"
+  ],
+  "states": [
+    {
+      "id": "draft",
+      "type": "start",
+      "label": "Select inputs",
+      "sublabel": "R\u00e9sum\u00e9 and job description",
+      "sources": [
+        {
+          "path": "src/components/curriculum-analysis.tsx"
+        },
+        {
+          "path": "server/evaluations.mjs"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "type": "decision",
+      "label": "Run analysis",
+      "sublabel": "Score and assess gaps",
+      "sources": [
+        {
+          "path": "src/components/curriculum-analysis.tsx"
+        },
+        {
+          "path": "server/evaluations.mjs"
+        }
+      ]
+    },
+    {
+      "id": "saved",
+      "type": "success",
+      "label": "Fit report",
+      "sublabel": "Review evidence and gaps",
+      "sources": [
+        {
+          "path": "src/components/curriculum-analysis.tsx"
+        },
+        {
+          "path": "server/evaluations.mjs"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "path_0",
+      "from": "draft",
+      "to": "review",
+      "label": "Compare documents"
+    },
+    {
+      "id": "path_1",
+      "from": "review",
+      "to": "saved",
+      "label": "Show report"
+    },
+    {
+      "id": "branch_0",
+      "from": "review",
+      "to": "draft",
+      "label": "Revise inputs"
+    }
+  ]
+}

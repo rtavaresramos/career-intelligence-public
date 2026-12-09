@@ -1,0 +1,194 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Application lifecycle state map",
+    "output": "docs/diagrams/state-map.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/rtavaresramos/career-intelligence-public.git",
+      "revision": "main"
+    }
+  },
+  "mainPath": [
+    "saved",
+    "preparing",
+    "waiting",
+    "applied",
+    "followup",
+    "interview",
+    "offer"
+  ],
+  "states": [
+    {
+      "id": "saved",
+      "type": "start",
+      "label": "To review",
+      "sublabel": "Imported listing + auto fit score",
+      "sources": [
+        {
+          "path": "src/domain/types.ts"
+        },
+        {
+          "path": "src/components/job-modal.tsx"
+        }
+      ]
+    },
+    {
+      "id": "preparing",
+      "type": "active",
+      "label": "In preparation",
+      "sublabel": "Tailor CV/letter + HR playbook + Assistant",
+      "sources": [
+        {
+          "path": "src/domain/application-preparation.ts"
+        },
+        {
+          "path": "src/domain/hr-screen-playbook.ts"
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "type": "waiting",
+      "label": "Awaiting confirmation",
+      "sublabel": "PDF downloaded, awaiting submit",
+      "sources": [
+        {
+          "path": "src/domain/application-preparation.ts"
+        }
+      ]
+    },
+    {
+      "id": "applied",
+      "type": "success",
+      "label": "Application submitted",
+      "sublabel": "Pins Hiring Contact & Outreach card",
+      "sources": [
+        {
+          "path": "src/components/post-apply-outreach-card.tsx"
+        }
+      ]
+    },
+    {
+      "id": "followup",
+      "type": "active",
+      "label": "Follow-up",
+      "sublabel": "Track LinkedIn/email outreach sent",
+      "sources": [
+        {
+          "path": "src/components/post-apply-outreach-card.tsx"
+        },
+        {
+          "path": "src/domain/hiring-contact.ts"
+        }
+      ]
+    },
+    {
+      "id": "interview",
+      "type": "active",
+      "label": "Interview",
+      "sublabel": "HR screen & technical rounds",
+      "sources": [
+        {
+          "path": "src/domain/hr-screen-playbook.ts"
+        }
+      ]
+    },
+    {
+      "id": "offer",
+      "type": "success",
+      "label": "Offer",
+      "sublabel": "Negotiation & decision",
+      "sources": [
+        {
+          "path": "src/domain/types.ts"
+        }
+      ]
+    },
+    {
+      "id": "closed",
+      "type": "neutral",
+      "label": "Closed",
+      "sublabel": "Withdrawn or role filled",
+      "sources": [
+        {
+          "path": "src/domain/types.ts"
+        }
+      ]
+    },
+    {
+      "id": "rejected",
+      "type": "error",
+      "label": "Rejected",
+      "sublabel": "Captures reason & preference signal",
+      "sources": [
+        {
+          "path": "src/domain/preferences.ts"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "saved-preparing",
+      "from": "saved",
+      "to": "preparing",
+      "label": "Accept / start prep"
+    },
+    {
+      "id": "saved-rejected",
+      "from": "saved",
+      "to": "rejected",
+      "label": "Reject with reason"
+    },
+    {
+      "id": "preparing-waiting",
+      "from": "preparing",
+      "to": "waiting",
+      "label": "Download PDF"
+    },
+    {
+      "id": "waiting-applied",
+      "from": "waiting",
+      "to": "applied",
+      "label": "Confirm submission"
+    },
+    {
+      "id": "applied-followup",
+      "from": "applied",
+      "to": "followup",
+      "label": "Queue outreach / follow-up"
+    },
+    {
+      "id": "followup-interview",
+      "from": "followup",
+      "to": "interview",
+      "label": "Interview scheduled"
+    },
+    {
+      "id": "applied-interview",
+      "from": "applied",
+      "to": "interview",
+      "label": "Direct invite"
+    },
+    {
+      "id": "interview-offer",
+      "from": "interview",
+      "to": "offer",
+      "label": "Offer received"
+    },
+    {
+      "id": "any-closed",
+      "from": "applied",
+      "to": "closed",
+      "label": "Withdraw / close"
+    },
+    {
+      "id": "any-rejected",
+      "from": "interview",
+      "to": "rejected",
+      "label": "Rejected"
+    }
+  ]
+}

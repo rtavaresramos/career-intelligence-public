@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 340" width="1120" height="340" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#476673"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="340" rx="16" fill="#0b1215"/>
+  <rect x="1" y="1" width="1118" height="338" rx="15" fill="none" stroke="#1e2d33" stroke-width="1.5"/>
+  <text x="36" y="42" fill="#e6f4f1" font-size="19" font-weight="700">Application Lifecycle State Chart (9 Stages)</text>
+  <text x="36" y="62" fill="#8ca3ad" font-size="12.5">Main path from URL capture through preparation, submission, post-apply follow-up, interview, and offer</text>
+
+  <!-- Main horizontal pipeline: 7 stages -->
+  <g transform="translate(36, 98)">
+    <!-- 1. To review -->
+    <rect x="0" y="0" width="132" height="74" rx="10" fill="#101d22" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="12" y="26" fill="#f1f5f9" font-size="12.5" font-weight="700">1. To review</text>
+    <text x="12" y="44" fill="#94a3b8" font-size="10.5">URL import &amp;</text>
+    <text x="12" y="58" fill="#94a3b8" font-size="10.5">auto fit score</text>
+    <line x1="132" y1="37" x2="150" y2="37" stroke="#476673" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- 2. In preparation -->
+    <rect x="152" y="0" width="132" height="74" rx="10" fill="#101d22" stroke="#818cf8" stroke-width="1.5"/>
+    <text x="164" y="26" fill="#f1f5f9" font-size="12.5" font-weight="700">2. In preparation</text>
+    <text x="164" y="44" fill="#94a3b8" font-size="10.5">Tailor CV/letter</text>
+    <text x="164" y="58" fill="#94a3b8" font-size="10.5">+ HR playbook</text>
+    <line x1="284" y1="37" x2="302" y2="37" stroke="#476673" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- 3. Awaiting confirmation -->
+    <rect x="304" y="0" width="136" height="74" rx="10" fill="#101d22" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="316" y="26" fill="#f1f5f9" font-size="12" font-weight="700">3. Awaiting confirm</text>
+    <text x="316" y="44" fill="#94a3b8" font-size="10.5">PDF downloaded,</text>
+    <text x="316" y="58" fill="#94a3b8" font-size="10.5">submit externally</text>
+    <line x1="440" y1="37" x2="458" y2="37" stroke="#476673" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- 4. Application submitted -->
+    <rect x="460" y="0" width="136" height="74" rx="10" fill="#0f231e" stroke="#34d399" stroke-width="1.5"/>
+    <text x="472" y="26" fill="#f1f5f9" font-size="12" font-weight="700">4. Submitted</text>
+    <text x="472" y="44" fill="#94a3b8" font-size="10.5">Pins outreach &amp;</text>
+    <text x="472" y="58" fill="#94a3b8" font-size="10.5">score rings</text>
+    <line x1="596" y1="37" x2="614" y2="37" stroke="#476673" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- 5. Follow-up -->
+    <rect x="616" y="0" width="132" height="74" rx="10" fill="#101f2b" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="628" y="26" fill="#f1f5f9" font-size="12.5" font-weight="700">5. Follow-up</text>
+    <text x="628" y="44" fill="#94a3b8" font-size="10.5">Recruiter note</text>
+    <text x="628" y="58" fill="#94a3b8" font-size="10.5">pending / sent</text>
+    <line x1="748" y1="37" x2="766" y2="37" stroke="#476673" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- 6. Interview -->
+    <rect x="768" y="0" width="132" height="74" rx="10" fill="#0f231e" stroke="#34d399" stroke-width="1.5"/>
+    <text x="780" y="26" fill="#f1f5f9" font-size="12.5" font-weight="700">6. Interview</text>
+    <text x="780" y="44" fill="#94a3b8" font-size="10.5">HR screen &amp;</text>
+    <text x="780" y="58" fill="#94a3b8" font-size="10.5">tech rounds</text>
+    <line x1="900" y1="37" x2="918" y2="37" stroke="#476673" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- 7. Offer -->
+    <rect x="920" y="0" width="128" height="74" rx="10" fill="#0e2a20" stroke="#10b981" stroke-width="1.8"/>
+    <text x="932" y="26" fill="#34d399" font-size="12.5" font-weight="700">7. Offer</text>
+    <text x="932" y="44" fill="#94a3b8" font-size="10.5">Negotiation &amp;</text>
+    <text x="932" y="58" fill="#94a3b8" font-size="10.5">decision</text>
+  </g>
+
+  <!-- Terminal branches: Closed & Rejected -->
+  <g transform="translate(36, 224)">
+    <rect x="230" y="0" width="240" height="72" rx="10" fill="#151b1f" stroke="#64748b" stroke-width="1.4"/>
+    <text x="246" y="26" fill="#e2e8f0" font-size="12.5" font-weight="700">8. Closed</text>
+    <text x="246" y="44" fill="#94a3b8" font-size="11">Withdrawn or position closed</text>
+    <text x="246" y="59" fill="#64748b" font-size="10.5">Reachable from any active stage</text>
+
+    <rect x="540" y="0" width="270" height="72" rx="10" fill="#221417" stroke="#f87171" stroke-width="1.4"/>
+    <text x="556" y="26" fill="#fca5a5" font-size="12.5" font-weight="700">9. Rejected</text>
+    <text x="556" y="44" fill="#94a3b8" font-size="11">Captures reason (incl. Language level)</text>
+    <text x="556" y="59" fill="#64748b" font-size="10.5">Feeds preference signals &amp; triage learning</text>
+  </g>
+</svg>

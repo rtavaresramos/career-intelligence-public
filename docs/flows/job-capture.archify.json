@@ -1,0 +1,103 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Save a listing manually",
+    "output": "docs/flows/job-capture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/rtavaresramos/career-intelligence-public.git",
+      "revision": "7b5bf412fa1b8a93018a1db1d1c2213c71cd86e8"
+    }
+  },
+  "mainPath": [
+    "open",
+    "draft",
+    "review",
+    "saved"
+  ],
+  "states": [
+    {
+      "id": "open",
+      "type": "start",
+      "label": "Open listing form",
+      "sublabel": "Start from Sources",
+      "sources": [
+        {
+          "path": "src/components/job-modal.tsx"
+        },
+        {
+          "path": "server/validation.mjs"
+        }
+      ]
+    },
+    {
+      "id": "draft",
+      "type": "active",
+      "label": "Enter job details",
+      "sublabel": "Link, company, role, description",
+      "sources": [
+        {
+          "path": "src/components/job-modal.tsx"
+        },
+        {
+          "path": "server/validation.mjs"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "type": "decision",
+      "label": "Validate listing",
+      "sublabel": "Check required fields",
+      "sources": [
+        {
+          "path": "src/components/job-modal.tsx"
+        },
+        {
+          "path": "server/validation.mjs"
+        }
+      ]
+    },
+    {
+      "id": "saved",
+      "type": "success",
+      "label": "To review",
+      "sublabel": "Application and history created",
+      "sources": [
+        {
+          "path": "src/components/job-modal.tsx"
+        },
+        {
+          "path": "server/validation.mjs"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "path_0",
+      "from": "open",
+      "to": "draft",
+      "label": "Add from listing"
+    },
+    {
+      "id": "path_1",
+      "from": "draft",
+      "to": "review",
+      "label": "Save job"
+    },
+    {
+      "id": "path_2",
+      "from": "review",
+      "to": "saved",
+      "label": "Accept details"
+    },
+    {
+      "id": "branch_0",
+      "from": "review",
+      "to": "draft",
+      "label": "Correct and retry"
+    }
+  ]
+}

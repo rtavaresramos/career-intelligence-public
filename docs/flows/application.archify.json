@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Prepare documents and confirm submission",
+    "output": "docs/flows/application.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/rtavaresramos/career-intelligence-public.git",
+      "revision": "7b5bf412fa1b8a93018a1db1d1c2213c71cd86e8"
+    }
+  },
+  "mainPath": [
+    "draft",
+    "waiting",
+    "saved"
+  ],
+  "states": [
+    {
+      "id": "draft",
+      "type": "start",
+      "label": "In preparation",
+      "sublabel": "Review score and available documents",
+      "sources": [
+        {
+          "path": "src/domain/application-preparation.ts"
+        },
+        {
+          "path": "src/components/job-preparation.tsx"
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "type": "waiting",
+      "label": "Awaiting confirmation",
+      "sublabel": "Download recorded",
+      "sources": [
+        {
+          "path": "src/domain/application-preparation.ts"
+        },
+        {
+          "path": "src/components/job-preparation.tsx"
+        }
+      ]
+    },
+    {
+      "id": "saved",
+      "type": "success",
+      "label": "Applied",
+      "sublabel": "Manual submission confirmed",
+      "sources": [
+        {
+          "path": "src/domain/application-preparation.ts"
+        },
+        {
+          "path": "src/components/job-preparation.tsx"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "path_0",
+      "from": "draft",
+      "to": "waiting",
+      "label": "Download documents"
+    },
+    {
+      "id": "path_1",
+      "from": "waiting",
+      "to": "saved",
+      "label": "Confirm submission"
+    }
+  ]
+}
