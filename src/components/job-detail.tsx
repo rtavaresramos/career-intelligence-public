@@ -47,6 +47,7 @@ import type { Profile, ProfileState } from '../domain/profile.ts';
 import { ApplicationQualityCard } from './application-quality-card.tsx';
 import { ApplicationAssistantPanel } from './application-assistant-panel.tsx';
 import { HrScreenPlaybookCard } from './hr-screen-playbook-card.tsx';
+import { InterviewDrillCard } from './interview-drill-card.tsx';
 import { PostApplyOutreachCard } from './post-apply-outreach-card.tsx';
 import { JobPreferenceMatch } from './job-preference-match.tsx';
 import { isPreparationStatus } from '../domain/application-preparation.ts';
@@ -110,6 +111,7 @@ export function JobDetail({
   const [summarizing, setSummarizing] = React.useState(false);
   const [confirming, setConfirming] = React.useState(false);
   const [assistantOpen, setAssistantOpen] = React.useState(false);
+  const [assistantDraftPrompt, setAssistantDraftPrompt] = React.useState<string | null>(null);
   const [summaryError, setSummaryError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
@@ -312,6 +314,14 @@ export function JobDetail({
               onSavePlaybook={(playbook) => onSavePlaybook(job.id, playbook)}
             />
           )}
+          <InterviewDrillCard
+            job={job}
+            evidence={profileState?.evidence}
+            onPracticeWithAi={(prompt) => {
+              setAssistantDraftPrompt(prompt);
+              setAssistantOpen(true);
+            }}
+          />
           <Card role="region" aria-labelledby="job-description-title" className="min-w-0">
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -493,7 +503,13 @@ export function JobDetail({
       </div>
 
       <InterviewPrepPrototypeSlot />
-      <ApplicationAssistantPanel job={job} open={assistantOpen} onOpenChange={setAssistantOpen} />
+      <ApplicationAssistantPanel
+        job={job}
+        open={assistantOpen}
+        onOpenChange={setAssistantOpen}
+        draftPrompt={assistantDraftPrompt}
+        onDraftPromptConsumed={() => setAssistantDraftPrompt(null)}
+      />
     </main>
   );
 }

@@ -29,13 +29,13 @@ When a new user downloads `career-intelligence-public` fresh and opens it locall
   - Multiple playlists in `src/domain/learning-tracks.ts` (`AI Agents in Production` + `Frontend / Full-Stack → AI Engineer`).
   - **Skill Priority Radar** cross-referencing the user's `Profile` against Must-Have / High-Value / Differentiator tiers (highlighting **Evaluation — 69.3% of AI-First roles**).
   - **Case Studies & Reading Queue** curated from `awesome.md` (Anthropic, Doctolib, Uber, Spotify, Perplexity, OpenAI interview guide, Chip Huyen, Hamel Husain) with persistent read tracking.
-- [ ] **Phase 2 — Interview Drill, Take-Home & Deep-Dive (`Job Detail`):**
+- [x] **Phase 2 — Interview Drill, Take-Home & Deep-Dive (`Job Detail`):**
   - Deterministic **Role Archetype Badge** (`AI-First Integrator`, `FDE`, `AI-Support`, `ML / Training`).
-  - **Technical Interview Drill** (6 categories from `interview/questions/`) + `"Practice with Local AI"` button wired into Application Assistant in Mock Interviewer mode.
-  - Persistent **Take-Home Assignment Checklist** (Eval/Golden Dataset first, cost/latency breakdown, 1-command reproducible setup, 2-minute executive README).
-- [ ] **Phase 3 — Evaluation Signal & Opt-In Roadmap Additions:**
-  - **Evaluation & Production Signal Check** in `ApplicationQualityCard` for `AI-First` roles.
-  - Opt-in **additive-only** AI Transition milestone suggestions in `#/roadmap` (never deleting or overwriting existing tasks).
+  - **Technical Interview Drill** (curated from `interview/questions/`) + `"Practice with Local AI"` button wired into Application Assistant in Mock Interviewer mode.
+  - Persistent **Take-Home Assignment Checklist** (Eval/Golden Dataset first, cost/latency breakdown, 1-command reproducible setup, 2-minute executive README) + 5-min Project Deep-Dive script.
+- [ ] **Phase 3 — Opt-In Roadmap Additions:**
+  - [x] **Evaluation & Production Signal Check** in `ApplicationQualityCard` for `AI-First` roles.
+  - [ ] Opt-in **additive-only** AI Transition milestone suggestions in `#/roadmap` (never deleting or overwriting existing tasks).
 
 ### Horizon 2 — Full Product Onboarding for New Users
 - [ ] **Phase 4 — Diagnostic Interview Wizard & Deterministic Track Engine:**

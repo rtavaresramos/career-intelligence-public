@@ -60,10 +60,14 @@ export function ApplicationAssistantPanel({
   job,
   open,
   onOpenChange,
+  draftPrompt,
+  onDraftPromptConsumed,
 }: {
   job: JobApplication;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  draftPrompt?: string | null;
+  onDraftPromptConsumed?: () => void;
 }) {
   const [tab, setTab] = React.useState<'chat' | 'qa'>('chat');
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
@@ -85,6 +89,13 @@ export function ApplicationAssistantPanel({
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+
+  React.useEffect(() => {
+    if (!open || !draftPrompt) return;
+    setTab('chat');
+    setInput(draftPrompt);
+    onDraftPromptConsumed?.();
+  }, [open, draftPrompt, onDraftPromptConsumed]);
 
   React.useEffect(() => {
     if (!open || tab !== 'chat') return;
