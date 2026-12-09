@@ -166,3 +166,51 @@ test('fills primary letter fields for the job without editing the saved template
   assert.equal(letter.text, template);
 });
 
+test('rejects a tailored cover letter whose score does not strictly improve over baseline', async () => {
+  const strongLetter = {
+    id: 'letter-strong',
+    kind: 'letter',
+    title: 'Strong Letter',
+    version: 1,
+    text: [
+      'Pessoa Sintetica',
+      'Berlin | contato@exemplo.test',
+      '',
+      'Private company',
+      'Hiring Team',
+      '9 December 2026',
+      'Application for Engenheiro de software',
+      '',
+      'Dear Hiring Team,',
+      '',
+      'I built TypeScript, React, PostgreSQL, Docker, Redis, Kubernetes, Python, and Terraform systems that reduced infrastructure time by 45% and manual work by 28%.',
+      '',
+      'I led full-stack delivery across 200 test clients and improved load times by 25%.',
+      '',
+      'Thank you for your consideration. I look forward to discussing how I can help Private company.',
+      '',
+      'Kind regards,',
+      'Pessoa Sintetica',
+    ].join('\n'),
+  };
+  const strongProfile = {
+    ...profile,
+    activeDocuments: { cv: 'cv', letter: strongLetter.id },
+    documents: [...profile.documents, strongLetter],
+  };
+  const weakParagraphs = [
+    { text: 'I am excited to apply for this engineering opportunity at Private company.', sources: [] },
+    { text: 'I have experience building web applications and collaborating with product teams.', sources: ['letter'] },
+    { text: 'Thank you for your time and consideration.', sources: [] },
+  ];
+
+  const optimize = createResumeOptimizer({
+    repository: { ...repository, profiles: { read: () => strongProfile } },
+    env,
+    revise: async () => ({ resume: [], letter: weakParagraphs }),
+  });
+
+  const result = await optimize('job');
+  assert.deepEqual(result, { draft: null });
+});
+
