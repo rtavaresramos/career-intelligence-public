@@ -1,3 +1,8 @@
+import {
+  classifyRoleArchetype,
+  hasAiEvaluationSignal,
+  type RoleArchetypeClassification,
+} from './ai-field-guide.ts';
 import type { JobApplication, JobStatus } from './types.ts';
 
 export interface RepeatCompanyMatch {
@@ -35,6 +40,9 @@ export interface ApplicationQualityReport {
   knockoutHints: string[];
   followUpDue: boolean;
   daysSinceApplied: number | null;
+  roleArchetype: RoleArchetypeClassification;
+  aiEvalSignalPresent: boolean;
+  aiEvalSignalMissing: boolean;
 }
 
 const COMPANY_SUFFIXES = /\b(gmbh|ag|ug|se|inc|llc|ltd|co\.?\s*kg|kg|corp|corporation|bv|sarl|sas|ltda)\b/gi;
@@ -292,6 +300,9 @@ export function evaluateApplicationQuality(
     }
   }
   const followUpDue = job.status === 'Aplicado' && (daysSinceApplied === null || daysSinceApplied >= 3);
+  const roleArchetype = classifyRoleArchetype(job);
+  const aiEvalSignalPresent = hasAiEvaluationSignal(combinedText);
+  const aiEvalSignalMissing = roleArchetype.isAiFirst && !aiEvalSignalPresent;
 
   return {
     aiCliches,
@@ -306,5 +317,8 @@ export function evaluateApplicationQuality(
     knockoutHints,
     followUpDue,
     daysSinceApplied,
+    roleArchetype,
+    aiEvalSignalPresent,
+    aiEvalSignalMissing,
   };
 }

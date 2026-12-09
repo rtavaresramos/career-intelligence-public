@@ -27,11 +27,14 @@ export function ApplicationQualityCard({
 
   return (
     <Card>
-      <CardHeader className="pb-2">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
         <CardTitle className="flex items-center gap-2 text-base">
           <ShieldAlert className="size-4 text-primary" aria-hidden="true" />
           Germany Application Quality Checks
         </CardTitle>
+        <Badge variant={report.roleArchetype.isAiFirst ? 'accent' : 'outline'} className="text-[11px]">
+          {report.roleArchetype.label}
+        </Badge>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-xs">
         {repeatMatches.length > 0 && (
@@ -90,7 +93,25 @@ export function ApplicationQualityCard({
               Germany role: consider attaching a tailored Anschreiben / Cover Letter
             </Badge>
           )}
+
+          {report.roleArchetype.isAiFirst && (
+            <Badge variant={report.aiEvalSignalPresent ? 'accent' : 'outline'}>
+              {report.aiEvalSignalPresent
+                ? 'AI Evals / Production signal ✓'
+                : 'Add AI Evals / latency / observability signal'}
+            </Badge>
+          )}
         </div>
+
+        {report.aiEvalSignalMissing && (
+          <div className="flex items-start gap-2 rounded-md border border-primary/30 bg-primary/5 p-2.5 text-foreground">
+            <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true" />
+            <span>
+              <strong className="font-semibold">AI-First Hiring Bar (69% of roles):</strong>{' '}
+              {report.roleArchetype.hint} Consider surfacing a real eval, benchmark, tracing, or latency/cost metric in your CV or cover letter.
+            </span>
+          </div>
+        )}
 
         {report.keywordCoverage.missing.length > 0 && (
           <p className="text-muted-foreground">

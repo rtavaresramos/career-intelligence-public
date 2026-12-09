@@ -300,3 +300,63 @@ export function writeCompletedResourceIds(ids: readonly string[]): void {
     // Ignore storage quota errors
   }
 }
+
+export interface RoleArchetypeClassification {
+  id: RoleArchetype;
+  label: string;
+  isAiFirst: boolean;
+  hint: string;
+}
+
+export function classifyRoleArchetype(job: { role: string; jobDescription: string }): RoleArchetypeClassification {
+  const title = job.role ?? '';
+  const corpus = `${title}\n${job.jobDescription ?? ''}`;
+
+  if (/\b(forward[- ]deployed|fde\b|solutions engineer|customer[- ]facing ai)\b/i.test(title)) {
+    return {
+      id: 'fde',
+      label: 'Forward Deployed (FDE)',
+      isAiFirst: true,
+      hint: 'Customer-embedded AI builder: highlight rapid prototyping, evals, and stakeholder ownership.',
+    };
+  }
+  if (/\b(research scientist|pre-?training|rlhf|foundation model|cuda|kernel|ml scientist)\b/i.test(title)) {
+    return {
+      id: 'ml-training',
+      label: 'ML / Model Training',
+      isAiFirst: true,
+      hint: 'Model-training focus: verify research/PyTorch depth expectations vs. applied AI integration.',
+    };
+  }
+  if (
+    /\b(ai|llm|genai|agent|agentic|rag|mcp|openai|anthropic|langchain|langgraph|prompt engineering)\b/i.test(title)
+    || (corpus.match(/\b(llm|rag|agentic|openai|anthropic|embedding|langchain|mcp|evals?|guardrails|prompt)\b/gi)?.length ?? 0) >= 3
+  ) {
+    return {
+      id: 'ai-first',
+      label: 'AI-First Integrator',
+      isAiFirst: true,
+      hint: '69% of AI-First roles screen for evaluation thinking, production reliability, and cost/latency trade-offs.',
+    };
+  }
+  if (/\b(ai|ml|machine learning|data platform|analytics)\b/i.test(corpus)) {
+    return {
+      id: 'ai-support',
+      label: 'AI-Support / Platform',
+      isAiFirst: false,
+      hint: 'Core software/platform role supporting AI features: emphasize clean architecture and full-stack delivery.',
+    };
+  }
+  return {
+    id: 'product-eng',
+    label: 'Product / Full-Stack',
+    isAiFirst: false,
+    hint: 'Product engineering track: emphasize end-to-end UX, velocity, and measurable business outcomes.',
+  };
+}
+
+export function hasAiEvaluationSignal(text: string): boolean {
+  return /\b(eval|evals|evaluation|golden dataset|llm-as-a-judge|benchmark|observability|tracing|latency|token cost|guardrails|langsmith|langfuse|regression test)\b/i.test(
+    text ?? '',
+  );
+}
