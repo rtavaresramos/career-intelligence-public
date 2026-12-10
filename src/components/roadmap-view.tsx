@@ -19,7 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@personal-platform/ui';
-import { Minus, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Minus, Plus, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
+import { AI_TRANSITION_MILESTONES } from '../domain/ai-field-guide.ts';
 import {
   createDefaultRoadmapState,
   ROADMAP_PHASES,
@@ -89,6 +90,7 @@ export function RoadmapView({ repository, applications = [] }: RoadmapViewProps)
   const [state, setState] = React.useState<RoadmapState>(createDefaultRoadmapState);
   const [loading, setLoading] = React.useState(Boolean(repository));
   const [error, setError] = React.useState<string | null>(null);
+  const [addedNotice, setAddedNotice] = React.useState<string | null>(null);
   const [phaseFilter, setPhaseFilter] = React.useState<string>('all');
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>('all');
   const [drafts, setDrafts] = React.useState<Record<RoadmapPhaseId, { title: string; tag: RoadmapTag }>>({
@@ -201,6 +203,27 @@ export function RoadmapView({ repository, applications = [] }: RoadmapViewProps)
   const overallPercent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
   const liveApps = React.useMemo(() => countAppsLast7Days(applications), [applications]);
 
+  const missingAiMilestones = React.useMemo(() => {
+    const existingIds = new Set(state.tasks.map((t) => t.id));
+    return AI_TRANSITION_MILESTONES.filter((item) => !existingIds.has(item.id));
+  }, [state.tasks]);
+
+  // Strictly additive & opt-in: never modifies or removes existing tasks.
+  const appendAiTransitionMilestones = () => {
+    if (missingAiMilestones.length === 0) return;
+    const toAdd: RoadmapTask[] = missingAiMilestones.map((item) => ({
+      ...item,
+      done: false,
+      custom: true,
+    }));
+    commit((prev) => {
+      const existingIds = new Set(prev.tasks.map((t) => t.id));
+      const fresh = toAdd.filter((t) => !existingIds.has(t.id));
+      return fresh.length ? { ...prev, tasks: [...prev.tasks, ...fresh] } : prev;
+    });
+    setAddedNotice(`Added ${toAdd.length} AI transition milestone(s) without altering your existing roadmap tasks.`);
+  };
+
   const visiblePhases = ROADMAP_PHASES.filter(
     (phase) => phaseFilter === 'all' || phase.id === phaseFilter,
   );
@@ -224,8 +247,26 @@ export function RoadmapView({ repository, applications = [] }: RoadmapViewProps)
             Daily job-search execution plan · Mid-level to Senior · Berlin / Remote Germany (English-first)
           </p>
         </div>
+        {missingAiMilestones.length > 0 && (
+          <Button
+            type="button"
+            variant="glass"
+            size="sm"
+            onClick={appendAiTransitionMilestones}
+            title="Appends optional AI Engineering transition milestones without changing or removing your existing tasks"
+            className="gap-1.5"
+          >
+            <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
+            Add AI transition milestones (+{missingAiMilestones.length})
+          </Button>
+        )}
       </div>
 
+      {addedNotice && (
+        <Banner variant="success" onDismiss={() => setAddedNotice(null)}>
+          {addedNotice}
+        </Banner>
+      )}
       {loading && (
         <Banner variant="info" dismissible={false}>
           Loading roadmap progress…

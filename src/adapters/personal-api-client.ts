@@ -56,6 +56,15 @@ export const personalApiClient: PersonalApiClient = {
     });
   },
 
+  askBoardAssistant(payload) {
+    return fetch('/api/assistant/board', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  },
+
   fetchTtsAudio(payload, signal) {
     return fetch('/api/tts', {
       method: 'POST',

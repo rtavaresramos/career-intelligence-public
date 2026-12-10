@@ -15,6 +15,10 @@ export interface PersonalApiClient {
     company?: string | null;
   }): Promise<Response>;
   deleteQaBankEntry(id: string): Promise<Response>;
+  askBoardAssistant(payload: {
+    message: string;
+    history?: Array<{ role: 'user' | 'assistant'; content: string }>;
+  }): Promise<Response>;
   fetchTtsAudio(payload: { text: string; language: string }, signal?: AbortSignal): Promise<Response>;
 }
 

@@ -12,7 +12,7 @@ import { PDF_LIMITS } from '../src/domain/pdf/contract.ts';
 import { createResumeOptimizer } from './resume-optimization.mjs';
 import { summarizeJobDescription } from './jd-summary.mjs';
 import { importJobFromUrl } from './job-url-import.mjs';
-import { askApplicationAssistant } from './application-assistant.mjs';
+import { askApplicationAssistant, askBoardAssistant } from './application-assistant.mjs';
 import { handleRoadmapRoute } from './roadmap-store.mjs';
 
 const MUTATING_METHODS = new Set(['POST', 'PATCH', 'PUT', 'DELETE']);
@@ -305,6 +305,16 @@ export function createBffHandler(options) {
           const snapshot = repository.evaluations.add(id, payload);
           return finish(201, 'EVALUATION_SAVED', { snapshot });
         }
+      }
+
+      if (pathname === '/api/assistant/board' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const result = await askBoardAssistant({
+          repository,
+          message: body?.message ?? '',
+          history: Array.isArray(body?.history) ? body.history : [],
+        });
+        return sendJson(res, 200, result);
       }
 
       if (pathname === '/api/qa-bank') {

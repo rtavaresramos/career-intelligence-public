@@ -26,6 +26,7 @@ import { JobPreparation, type JobPreparationProps } from './job-preparation.tsx'
 import { LearningView } from './learning-view.tsx';
 import { OverviewView } from './overview-view.tsx';
 import { ProfileLibrary } from './profile-library.tsx';
+import { ProfileTriagePreferencesCard } from './profile-triage-preferences-card.tsx';
 import { RoadmapView } from './roadmap-view.tsx';
 import { StandaloneGraderView } from './standalone-grader-view.tsx';
 
@@ -129,6 +130,14 @@ export function AppViewSwitch({
   const entrance = viewEntranceFor({ route, firstLoad, entryRoute, defaultRoute: journey.defaultRoute });
 
   let view: React.ReactNode;
+  const triageCard = (
+    <ProfileTriagePreferencesCard
+      signals={preferenceSignals}
+      declaredProfile={declaredProfile}
+      onUndoSignal={onUndoPreferenceSignal}
+      onResetAll={onResetPreferences}
+    />
+  );
 
   if (lockedReason && profileRepository) {
     view = (
@@ -140,6 +149,7 @@ export function AppViewSwitch({
         hasEvaluation={Boolean(evaluationRepository)}
         onCompareDocuments={onCompareDocuments}
         onStateChange={onStateChange}
+        triagePreferences={triageCard}
       />
     );
   } else if (section && profileRepository) {
@@ -153,6 +163,7 @@ export function AppViewSwitch({
         hasEvaluation={Boolean(evaluationRepository)}
         onCompareDocuments={onCompareDocuments}
         onStateChange={onStateChange}
+        triagePreferences={triageCard}
       />
     );
   } else if (isProfileRoute(route) && profileRepository) {
@@ -165,6 +176,7 @@ export function AppViewSwitch({
         hasEvaluation={Boolean(evaluationRepository)}
         onCompareDocuments={onCompareDocuments}
         onStateChange={onStateChange}
+        triagePreferences={triageCard}
       />
     );
   } else if (route === GRADER_ROUTE && evaluationRepository) {

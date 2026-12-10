@@ -283,3 +283,65 @@ test('application Q&A bank persists general + company_attached entries and assis
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('askBoardAssistant uses Hybrid RAG over saved applications and checks historical Drive companies', async () => {
+  const { askBoardAssistant } = await import('../server/application-assistant.mjs');
+  const { SqliteStorageRepository } = await import('../server/db.mjs');
+  const { DatabaseSync } = await import('node:sqlite');
+  const { createEmbeddingStore } = await import('../server/local-embeddings.mjs');
+
+  const dir = mkdtempSync(path.join(tmpdir(), 'ci-board-rag-'));
+  const repo = new SqliteStorageRepository({ dataDir: dir });
+  const embedDb = new DatabaseSync(':memory:');
+  try {
+    const store = createEmbeddingStore(embedDb, {
+      embed: async ({ texts }) =>
+        texts.map((text) => (/fastapi|langgraph/i.test(text) ? [1, 0, 0] : [0, 1, 0])),
+    });
+
+    const jobA = repo.createApplication({
+      company: 'Nordic Agents GmbH',
+      role: 'AI Platform Engineer',
+      location: 'Berlin',
+      jobDescription: 'Build FastAPI and LangGraph agent workflows with automated evals.',
+    });
+    repo.createApplication({
+      company: 'Classic Web AG',
+      role: 'Frontend Engineer',
+      location: 'Berlin',
+      jobDescription: 'Maintain Angular SPA forms and internal billing dashboards.',
+    });
+
+    const profileState = {
+      ...repo.profiles.read(),
+      historicalCompanies: [{ company: 'PastCorp GmbH', count: 1, roles: ['Senior Software Engineer'] }],
+    };
+
+    const ranked = await store.rankApplicationsHybrid('Which job asks for FastAPI and LangGraph?', repo.listApplications(''));
+    assert.equal(ranked.retrievalMode, 'hybrid');
+    assert.equal(ranked.items[0].id, jobA.id);
+
+    let capturedSystem = '';
+    const result = await askBoardAssistant({
+      repository: {
+        listApplications: (q) => repo.listApplications(q),
+        profiles: { read: () => profileState },
+        embeddings: store,
+      },
+      message: 'Did I apply to PastCorp, and which job asks for FastAPI?',
+      chatFn: async ({ systemPrompt }) => {
+        capturedSystem = systemPrompt;
+        return { text: 'Yes, PastCorp appears in historical Drive applications, and Nordic Agents GmbH asks for FastAPI.', model: 'gemma4:e2b' };
+      },
+    });
+
+    assert.equal(result.retrievalMode, 'hybrid');
+    assert.equal(result.matchedJobs[0].company, 'Nordic Agents GmbH');
+    assert.match(capturedSystem, /PastCorp GmbH/);
+    assert.match(capturedSystem, /Nordic Agents GmbH/);
+  } finally {
+    embedDb.close();
+    repo.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

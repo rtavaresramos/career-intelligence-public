@@ -1,6 +1,6 @@
 import { formatProfileSalary, formatProfileWork } from '../domain/profile-preferences.ts';
 import { Banner, Button, EmptyState } from '@personal-platform/ui';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
   evaluateOnboardingJourney,
   type OnboardingJourney,
@@ -40,6 +40,7 @@ interface ProfileLibraryProps {
   hasEvaluation: boolean;
   onCompareDocuments: () => void;
   onStateChange?: (state: ProfileState) => void;
+  triagePreferences?: ReactNode;
 }
 
 export function ProfileLibrary({
@@ -50,6 +51,7 @@ export function ProfileLibrary({
   hasEvaluation,
   onCompareDocuments,
   onStateChange,
+  triagePreferences,
 }: ProfileLibraryProps) {
   const [state, setState] = useState<ProfileState>();
   const [loadError, setLoadError] = useState(false);
@@ -253,6 +255,7 @@ export function ProfileLibrary({
             />
           </div>
         )}
+        triagePreferences={triagePreferences}
         evidence={(
           <ProfileEvidenceSection
             evidence={state.evidence}

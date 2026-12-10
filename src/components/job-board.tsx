@@ -7,7 +7,7 @@ import {
   SearchInput,
   SegmentedControl,
 } from '@personal-platform/ui';
-import { LayoutGrid, Plus, SlidersHorizontal, Table as TableIcon } from 'lucide-react';
+import { LayoutGrid, Plus, Sparkles, Table as TableIcon } from 'lucide-react';
 import * as React from 'react';
 import { type Profile } from '../domain/profile.ts';
 import { isPreparationStatus } from '../domain/application-preparation.ts';
@@ -19,10 +19,10 @@ import {
   type JobStatus,
 } from '../domain/types.ts';
 import { type ProfilePreferences } from '../domain/profile-preferences.ts';
+import { BoardAssistantPanel } from './board-assistant-panel.tsx';
 import { JobFitPrototypeSlot } from './job-fit-prototype-slot.tsx';
 import { JobTable } from './job-table.tsx';
 import { useJobBoardData } from '../hooks/use-job-board-data.ts';
-import { PreferencesPanel } from './preferences-panel.tsx';
 import { STATUS_META, statusLabel } from './status-meta.ts';
 import { TriageKanbanCard } from './triage-kanban-card.tsx';
 import { TriageRejectModal } from './triage-reject-modal.tsx';
@@ -42,8 +42,8 @@ export interface JobBoardProps {
   moveStatus: (id: string, status: JobStatus) => Promise<void>;
   onTriageAccept: (job: JobApplication) => Promise<void>;
   onTriageReject: (job: JobApplication, reason: PreferenceReason | null) => Promise<void>;
-  onUndoPreferenceSignal: (id: string) => Promise<void>;
-  onResetPreferences: () => Promise<void>;
+  onUndoPreferenceSignal?: (id: string) => Promise<void>;
+  onResetPreferences?: () => Promise<void>;
   canAnalyze: boolean;
   onAnalyze: (job: JobApplication) => void;
 }
@@ -63,14 +63,12 @@ export function JobBoard({
   moveStatus,
   onTriageAccept,
   onTriageReject,
-  onUndoPreferenceSignal,
-  onResetPreferences,
   canAnalyze,
   onAnalyze,
 }: JobBoardProps) {
   const [rejectTarget, setRejectTarget] = React.useState<JobApplication | null>(null);
   const [rejectSubmitting, setRejectSubmitting] = React.useState(false);
-  const preferencesTriggerRef = React.useRef<HTMLButtonElement>(null);
+  const assistantTriggerRef = React.useRef<HTMLButtonElement>(null);
   const rejectTriggerRef = React.useRef<HTMLElement | null>(null);
   const boardWrapRef = React.useRef<HTMLDivElement>(null);
   const scrollRestoredRef = React.useRef(false);
@@ -125,12 +123,11 @@ export function JobBoard({
     });
     return () => window.cancelAnimationFrame(raf);
   }, [loading, viewMode, findKanbanScroller]);
-  const [preferencesOpen, setPreferencesOpen] = React.useState(false);
-  const [preferencesBusy, setPreferencesBusy] = React.useState(false);
+  const [assistantOpen, setAssistantOpen] = React.useState(false);
   const [triageFeedback, setTriageFeedback] = React.useState<string | null>(null);
   const [animateViewMode, setAnimateViewMode] = React.useState(false);
   React.useEffect(() => { if (loading) setAnimateViewMode(false); }, [loading]);
-  const { filteredApplications, declaredSalary, rankedQueue, rankedById, applicationsById, kanbanColumns, movableColumns } = useJobBoardData({
+  const { filteredApplications, rankedQueue, rankedById, applicationsById, kanbanColumns, movableColumns } = useJobBoardData({
     applications,
     preferenceSignals,
     declaredProfile,
@@ -143,7 +140,7 @@ export function JobBoard({
       await onTriageAccept(job);
       setTriageFeedback(`Accepted "${job.role}" and moved it to In preparation. Select Analyze resume on the card to compare documents with the job description.`);
       if (document.activeElement === trigger || document.activeElement === document.body) {
-        preferencesTriggerRef.current?.focus();
+        assistantTriggerRef.current?.focus();
       }
     } catch {
       setTriageFeedback('Could not save your choice. Try again.');
@@ -169,30 +166,6 @@ export function JobBoard({
       setRejectSubmitting(false);
     }
   };
-
-  const handleUndoSignal = async (id: string) => {
-    setPreferencesBusy(true);
-    try {
-      await onUndoPreferenceSignal(id);
-      setTriageFeedback('Choice removed from preferences.');
-    } catch {
-      setTriageFeedback('Could not update your preferences. Try again.');
-    } finally {
-      setPreferencesBusy(false);
-    }
-  };
-
-  const handleResetAll = async () => {
-    setPreferencesBusy(true);
-    try {
-      await onResetPreferences();
-      setTriageFeedback('Learned preferences cleared.');
-    } catch {
-      setTriageFeedback('Could not update your preferences. Try again.');
-    } finally {
-      setPreferencesBusy(false);
-    }
-  };
   return (
     <main id="main-content" tabIndex={-1} aria-label="Applications" className="ci-job-board flex flex-col gap-4 outline-none">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -205,12 +178,9 @@ export function JobBoard({
           onClear={() => setQuery('')}
         />
         <div className="flex flex-wrap items-center gap-3">
-          <Button ref={preferencesTriggerRef} type="button" variant="glass" className={CI_TAP} onClick={() => setPreferencesOpen(true)}>
-            <SlidersHorizontal className="size-4" />
-            Preferences
-            {preferenceSignals.length > 0 && (
-              <Badge variant="secondary" count={preferenceSignals.length} />
-            )}
+          <Button ref={assistantTriggerRef} type="button" variant="glass" className={CI_TAP} onClick={() => setAssistantOpen(true)}>
+            <Sparkles className="size-4 text-primary" aria-hidden="true" />
+            Ask Assistant
           </Button>
           <Badge variant="secondary" count={filteredApplications.length} showZero />
           <SegmentedControl
@@ -316,20 +286,15 @@ export function JobBoard({
         submitting={rejectSubmitting}
         feedback={triageFeedback}
         returnFocusTo={rejectTriggerRef.current}
-        getFallbackFocus={() => preferencesTriggerRef.current}
+        getFallbackFocus={() => assistantTriggerRef.current}
         onCancel={() => setRejectTarget(null)}
         onConfirm={handleConfirmReject}
       />
-      <PreferencesPanel
-        open={preferencesOpen}
-        signals={preferenceSignals}
-        declaredSalary={declaredSalary}
-        busy={preferencesBusy}
-        statusMessage={triageFeedback}
-        onOpenChange={setPreferencesOpen}
-        triggerRef={preferencesTriggerRef}
-        onUndoSignal={handleUndoSignal}
-        onResetAll={handleResetAll}
+      <BoardAssistantPanel
+        open={assistantOpen}
+        onOpenChange={setAssistantOpen}
+        onOpenJob={navigateToDetail}
+        triggerRef={assistantTriggerRef}
       />
     </main>
   );

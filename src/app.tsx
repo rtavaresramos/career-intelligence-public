@@ -132,9 +132,9 @@ export function App({ repository, profileRepository, roadmapRepository, evaluati
   React.useEffect(() => { void refreshApplications(); }, [refreshApplications]);
 
   React.useEffect(() => {
-    if (!isBoardActivity) return;
+    if (!isBoardActivity && !route.startsWith('#/perfil')) return;
     void repository.listPreferenceSignals().then(setPreferenceSignals).catch(() => undefined);
-  }, [isBoardActivity, repository]);
+  }, [isBoardActivity, route, repository]);
 
   React.useEffect(() => {
     const onHashChange = () => {

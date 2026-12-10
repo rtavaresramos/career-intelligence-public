@@ -33,9 +33,11 @@ When a new user downloads `career-intelligence-public` fresh and opens it locall
   - Deterministic **Role Archetype Badge** (`AI-First Integrator`, `FDE`, `AI-Support`, `ML / Training`).
   - **Technical Interview Drill** (curated from `interview/questions/`) + `"Practice with Local AI"` button wired into Application Assistant in Mock Interviewer mode.
   - Persistent **Take-Home Assignment Checklist** (Eval/Golden Dataset first, cost/latency breakdown, 1-command reproducible setup, 2-minute executive README) + 5-min Project Deep-Dive script.
-- [ ] **Phase 3 — Opt-In Roadmap Additions:**
+- [x] **Phase 3 — Opt-In Roadmap Additions, Preferences Relocation & Global Board Copilot:**
   - [x] **Evaluation & Production Signal Check** in `ApplicationQualityCard` for `AI-First` roles.
-  - [ ] Opt-in **additive-only** AI Transition milestone suggestions in `#/roadmap` (never deleting or overwriting existing tasks).
+  - [x] Opt-in **additive-only** AI Transition milestone suggestions in `#/roadmap` (never deleting or overwriting existing tasks).
+  - [x] Move **Learned Triage Preferences** out of the Applications toolbar into a dedicated card inside **Profile (`#/perfil`)** below declared Job Search Preferences (`ProfileTriagePreferencesCard`).
+  - [x] Add **Ask Assistant (Global Board Copilot)** button to the Applications Board & Table toolbar backed by `POST /api/assistant/board`, treating every saved application (`applications` + `job_summary` + `status` + `hiringContact` + Drive `historicalCompanies`) as a Hybrid RAG document (`qwen3-embedding:0.6b` + lexical + `gemma4:e2b`).
 
 ### Horizon 2 — Full Product Onboarding for New Users
 - [ ] **Phase 4 — Diagnostic Interview Wizard & Deterministic Track Engine:**

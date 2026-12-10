@@ -233,8 +233,88 @@ export function createEmbeddingStore(db, options = {}) {
     };
   }
 
+  async function rankApplicationsHybrid(query, applications, { limit = 8, env = process.env } = {}) {
+    if (!applications.length) {
+      return { retrievalMode: 'lexical', model: null, items: [] };
+    }
+
+    const cleanQuery = String(query ?? '').trim();
+    const queryLower = cleanQuery.toLowerCase();
+    const queryTokens = queryLower
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .split(/[^a-z0-9+#.-]+/)
+      .filter((t) => t.length >= 2);
+
+    const lexicalById = new Map();
+    for (const app of applications) {
+      const companyLower = (app.company ?? '').toLowerCase();
+      const roleLower = (app.role ?? '').toLowerCase();
+      const statusLower = (app.status ?? '').toLowerCase();
+      const docText = `${app.company} ${app.role} ${app.status} ${app.location ?? ''} ${app.jobSummary ?? app.jobDescription ?? ''}`.toLowerCase();
+      let score = 0;
+      if (companyLower && queryLower.includes(companyLower)) score += 30;
+      if (roleLower && queryLower.includes(roleLower)) score += 15;
+      for (const tok of queryTokens) {
+        if (companyLower.includes(tok)) score += 10;
+        else if (roleLower.includes(tok)) score += 5;
+        else if (statusLower.includes(tok)) score += 4;
+        else if (docText.includes(tok)) score += 2;
+      }
+      if (/follow[- ]?up|outreach|mensagem|enviei|sent/i.test(cleanQuery) && (app.status === 'Aplicado' || app.status === 'Follow-up')) {
+        score += 8;
+      }
+      lexicalById.set(app.id, score);
+    }
+
+    const model = env.CAREER_EMBED_MODEL?.trim() || DEFAULT_EMBED_MODEL;
+    const baseUrl = normalizeOllamaRoot(env);
+    const entries = applications.map((app) => ({
+      id: `job-rag:${app.id}`,
+      text: [
+        `Company: ${app.company}`,
+        `Role: ${app.role}`,
+        `Stage: ${app.status}`,
+        app.location ? `Location: ${app.location}` : '',
+        `Description: ${String(app.jobSummary || app.jobDescription || '').slice(0, 1_800)}`,
+      ].filter(Boolean).join('\n'),
+    }));
+
+    let queryVector = null;
+    let vectors = null;
+    try {
+      const queryResult = await embedFn({ texts: [cleanQuery.slice(0, 2_000)], model, baseUrl });
+      if (queryResult?.[0]?.length) {
+        queryVector = queryResult[0];
+        vectors = await embedCached(entries, { model, baseUrl });
+      }
+    } catch {
+      queryVector = null;
+      vectors = null;
+    }
+
+    const maxLexical = Math.max(1, ...lexicalById.values());
+    const scored = applications.map((app, index) => {
+      const lex = lexicalById.get(app.id) ?? 0;
+      const vec = vectors?.get(entries[index].id);
+      const sem = queryVector && vec ? cosineSimilarity(queryVector, vec) : null;
+      const combined = sem !== null
+        ? (lex / maxLexical) * 1.4 + sem * 2.0 + (lex >= 20 ? 3 : 0)
+        : lex;
+      return { app, score: combined };
+    });
+
+    scored.sort((a, b) => b.score - a.score);
+    return {
+      retrievalMode: queryVector && vectors ? 'hybrid' : 'lexical',
+      model: queryVector && vectors ? model : null,
+      items: scored.slice(0, Math.max(1, limit)).map((entry) => entry.app),
+    };
+  }
+
   return {
     rankHybrid,
+    rankApplicationsHybrid,
     matchPositionSemantic,
     erase() {
       deleteAll.run();

@@ -360,3 +360,42 @@ export function hasAiEvaluationSignal(text: string): boolean {
     text ?? '',
   );
 }
+
+export interface SuggestedRoadmapMilestone {
+  id: string;
+  phaseId: 'phase-1' | 'phase-2' | 'phase-3';
+  group: string;
+  title: string;
+  tag: 'Portfolio' | 'GitHub' | 'LinkedIn' | 'CV & Profile' | 'Interview Prep' | 'Outreach' | 'Admin' | 'Parallel +1';
+}
+
+export const AI_TRANSITION_MILESTONES: readonly SuggestedRoadmapMilestone[] = [
+  {
+    id: 'ai-fg-golden-evals',
+    phaseId: 'phase-1',
+    group: 'AI Transition Pack',
+    title: 'Add a golden dataset & regression eval check to flagship AI project (69% AI-First signal)',
+    tag: 'Portfolio',
+  },
+  {
+    id: 'ai-fg-cost-latency-readme',
+    phaseId: 'phase-1',
+    group: 'AI Transition Pack',
+    title: 'Document cost, latency, fallbacks & 2-min architecture trade-offs in flagship README',
+    tag: 'GitHub',
+  },
+  {
+    id: 'ai-fg-hybrid-rag-drill',
+    phaseId: 'phase-2',
+    group: 'AI Transition Pack',
+    title: 'Run 2 progressive coding + AI System Design drills (Hybrid RAG, Gateway, Guardrails, Evals)',
+    tag: 'Interview Prep',
+  },
+  {
+    id: 'ai-fg-linkedin-case',
+    phaseId: 'phase-2',
+    group: 'AI Transition Pack',
+    title: 'Publish a short technical teardown on local AI / Evals / Hybrid RAG on LinkedIn',
+    tag: 'LinkedIn',
+  },
+];
