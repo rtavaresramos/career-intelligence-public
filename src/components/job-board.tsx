@@ -19,6 +19,7 @@ import {
   type JobStatus,
 } from '../domain/types.ts';
 import { type ProfilePreferences } from '../domain/profile-preferences.ts';
+import { getPersonalApi } from '../domain/personal-api-registry.ts';
 import { BoardAssistantPanel } from './board-assistant-panel.tsx';
 import { JobFitPrototypeSlot } from './job-fit-prototype-slot.tsx';
 import { JobTable } from './job-table.tsx';
@@ -42,8 +43,6 @@ export interface JobBoardProps {
   moveStatus: (id: string, status: JobStatus) => Promise<void>;
   onTriageAccept: (job: JobApplication) => Promise<void>;
   onTriageReject: (job: JobApplication, reason: PreferenceReason | null) => Promise<void>;
-  onUndoPreferenceSignal?: (id: string) => Promise<void>;
-  onResetPreferences?: () => Promise<void>;
   canAnalyze: boolean;
   onAnalyze: (job: JobApplication) => void;
 }
@@ -69,6 +68,7 @@ export function JobBoard({
   const [rejectTarget, setRejectTarget] = React.useState<JobApplication | null>(null);
   const [rejectSubmitting, setRejectSubmitting] = React.useState(false);
   const assistantTriggerRef = React.useRef<HTMLButtonElement>(null);
+  const searchRef = React.useRef<HTMLInputElement>(null);
   const rejectTriggerRef = React.useRef<HTMLElement | null>(null);
   const boardWrapRef = React.useRef<HTMLDivElement>(null);
   const scrollRestoredRef = React.useRef(false);
@@ -124,6 +124,7 @@ export function JobBoard({
     return () => window.cancelAnimationFrame(raf);
   }, [loading, viewMode, findKanbanScroller]);
   const [assistantOpen, setAssistantOpen] = React.useState(false);
+  const canAskAssistant = Boolean(getPersonalApi());
   const [triageFeedback, setTriageFeedback] = React.useState<string | null>(null);
   const [animateViewMode, setAnimateViewMode] = React.useState(false);
   React.useEffect(() => { if (loading) setAnimateViewMode(false); }, [loading]);
@@ -140,7 +141,7 @@ export function JobBoard({
       await onTriageAccept(job);
       setTriageFeedback(`Accepted "${job.role}" and moved it to In preparation. Select Analyze resume on the card to compare documents with the job description.`);
       if (document.activeElement === trigger || document.activeElement === document.body) {
-        assistantTriggerRef.current?.focus();
+        (assistantTriggerRef.current ?? searchRef.current)?.focus();
       }
     } catch {
       setTriageFeedback('Could not save your choice. Try again.');
@@ -170,6 +171,7 @@ export function JobBoard({
     <main id="main-content" tabIndex={-1} aria-label="Applications" className="ci-job-board flex flex-col gap-4 outline-none">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SearchInput
+          ref={searchRef}
           className="max-w-md"
           aria-label="Search jobs"
           placeholder="Search by company, role, description, or stage"
@@ -178,10 +180,12 @@ export function JobBoard({
           onClear={() => setQuery('')}
         />
         <div className="flex flex-wrap items-center gap-3">
-          <Button ref={assistantTriggerRef} type="button" variant="glass" className={CI_TAP} onClick={() => setAssistantOpen(true)}>
-            <Sparkles className="size-4 text-primary" aria-hidden="true" />
-            Ask Assistant
-          </Button>
+          {canAskAssistant && (
+            <Button ref={assistantTriggerRef} type="button" variant="glass" className={CI_TAP} onClick={() => setAssistantOpen(true)}>
+              <Sparkles className="size-4 text-primary" aria-hidden="true" />
+              Ask Assistant
+            </Button>
+          )}
           <Badge variant="secondary" count={filteredApplications.length} showZero />
           <SegmentedControl
             value={viewMode}
@@ -286,16 +290,18 @@ export function JobBoard({
         submitting={rejectSubmitting}
         feedback={triageFeedback}
         returnFocusTo={rejectTriggerRef.current}
-        getFallbackFocus={() => assistantTriggerRef.current}
+        getFallbackFocus={() => assistantTriggerRef.current ?? searchRef.current}
         onCancel={() => setRejectTarget(null)}
         onConfirm={handleConfirmReject}
       />
-      <BoardAssistantPanel
-        open={assistantOpen}
-        onOpenChange={setAssistantOpen}
-        onOpenJob={navigateToDetail}
-        triggerRef={assistantTriggerRef}
-      />
+      {canAskAssistant && (
+        <BoardAssistantPanel
+          open={assistantOpen}
+          onOpenChange={setAssistantOpen}
+          onOpenJob={navigateToDetail}
+          triggerRef={assistantTriggerRef}
+        />
+      )}
     </main>
   );
 }

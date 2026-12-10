@@ -1,6 +1,7 @@
 const ALLOWED_ROUTES = new Set([
   '/api/health',
   '/api/overview',
+  '/api/assistant/board',
   '/api/profile',
   '/api/pdf/text',
   '/api/job-sources',
@@ -18,6 +19,7 @@ const ALLOWED_ROUTES = new Set([
 const ALLOWED_METHODS = new Set(['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS', 'UNKNOWN']);
 
 export function normalizeRouteForLog(pathname) {
+  if (pathname === '/api/assistant/board') return '/api/assistant/board';
   if (pathname === '/api/pdf/text') return '/api/pdf/text';
   if (pathname === '/api/job-sources') return '/api/job-sources';
   if (pathname === '/api/preferences') return '/api/preferences';

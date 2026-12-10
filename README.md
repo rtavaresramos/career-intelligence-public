@@ -22,7 +22,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [the local workspace](http://127.0.0.1:4190). The private app uses SQLite under `~/.career-intelligence` by default. To run against a separate workspace, export `CAREER_INTELLIGENCE_DATA_DIR` before starting the app. Follow the recovery guide below to restore the saved data on a new machine.
+Open [the local workspace](http://127.0.0.1:4190). The public starter uses SQLite under `~/.career-intelligence-starter` by default. To run against a separate workspace, export `CAREER_INTELLIGENCE_DATA_DIR` before starting the app. Follow the recovery guide below to restore the saved data on a new machine.
 
 Run `pnpm dev:demo` and open [the demo](http://127.0.0.1:4191) to try the synthetic workspace. The demo has its own browser storage and supports reset from the interface.
 

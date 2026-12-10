@@ -284,6 +284,25 @@ test('application Q&A bank persists general + company_attached entries and assis
   }
 });
 
+test('board assistant HTTP route rejects invalid prompts through the BFF handler', async () => {
+  const { Readable } = await import('node:stream');
+  const { createBffHandler } = await import('../server/bff.mjs');
+  const handler = createBffHandler({ repository: {}, logger: { info() {}, warn() {}, error() {} } });
+  const request = Object.assign(Readable.from([Buffer.from(JSON.stringify({ message: ' ' }))]), {
+    url: '/api/assistant/board',
+    method: 'POST',
+    headers: { host: '127.0.0.1:4190' },
+  });
+  let status;
+  let body;
+  await handler(request, {
+    writeHead(code) { status = code; },
+    end(payload) { body = JSON.parse(payload); },
+  });
+  assert.equal(status, 400);
+  assert.equal(body.code, 'EMPTY_PROMPT');
+});
+
 test('askBoardAssistant uses Hybrid RAG over saved applications and checks historical Drive companies', async () => {
   const { askBoardAssistant } = await import('../server/application-assistant.mjs');
   const { SqliteStorageRepository } = await import('../server/db.mjs');
@@ -324,7 +343,12 @@ test('askBoardAssistant uses Hybrid RAG over saved applications and checks histo
     let capturedSystem = '';
     const result = await askBoardAssistant({
       repository: {
-        listApplications: (q) => repo.listApplications(q),
+        listApplications: (q) => repo.listApplications(q).map((app) => app.id === jobA.id ? {
+          ...app,
+          appliedAt: '2026-01-03T00:00:00Z',
+          hiringContact: { role: 'Hiring Manager', sentAt: '2026-01-04T00:00:00Z' },
+          statusEvents: [{ fromStatus: 'Aplicado', toStatus: 'Entrevista', occurredAt: '2026-01-08T00:00:00Z' }],
+        } : app),
         profiles: { read: () => profileState },
         embeddings: store,
       },
@@ -339,6 +363,10 @@ test('askBoardAssistant uses Hybrid RAG over saved applications and checks histo
     assert.equal(result.matchedJobs[0].company, 'Nordic Agents GmbH');
     assert.match(capturedSystem, /PastCorp GmbH/);
     assert.match(capturedSystem, /Nordic Agents GmbH/);
+    assert.match(capturedSystem, /Applied: 2026-01-03/);
+    assert.match(capturedSystem, /Hiring contact: Hiring Manager/);
+    assert.match(capturedSystem, /Outreach: sent 2026-01-04/);
+    assert.match(capturedSystem, /Status event: 2026-01-08[^\n]*Aplicado → Entrevista/);
   } finally {
     embedDb.close();
     repo.close();

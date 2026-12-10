@@ -1,4 +1,4 @@
-import { Badge, Button, SidePanel, SidePanelContent, Textarea } from '@personal-platform/ui';
+import { Badge, Button, SidePanel, SidePanelContent, SidePanelDescription, SidePanelTitle, Textarea } from '@personal-platform/ui';
 import { ExternalLink, Loader2, Send, Sparkles, Trash2 } from 'lucide-react';
 import * as React from 'react';
 import { getPersonalApi } from '../domain/personal-api-registry.ts';
@@ -17,13 +17,11 @@ interface BoardChatTurn {
   role: 'user' | 'assistant';
   content: string;
   matchedJobs?: MatchedJobRef[];
-  retrievalMode?: string;
 }
 
 const QUICK_PROMPTS = [
-  'Did I already apply to any companies on my board or Drive history?',
   'Which submitted applications still need follow-up outreach?',
-  'Which jobs on my board ask for FastAPI, LangGraph, or AI evals?',
+  'Which open jobs require FastAPI?',
   'Summarize my current active pipeline by stage.',
 ] as const;
 
@@ -44,14 +42,6 @@ export function BoardAssistantPanel({
   const [error, setError] = React.useState<string | null>(null);
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
   const scrollRef = React.useRef<HTMLDivElement>(null);
-
-  React.useEffect(() => {
-    if (!open) return;
-    const raf = window.requestAnimationFrame(() => {
-      textareaRef.current?.focus();
-    });
-    return () => window.cancelAnimationFrame(raf);
-  }, [open]);
 
   React.useEffect(() => {
     if (scrollRef.current) {
@@ -92,7 +82,6 @@ export function BoardAssistantPanel({
         role: 'assistant',
         content: payload.reply,
         matchedJobs: Array.isArray(payload.matchedJobs) ? payload.matchedJobs : undefined,
-        retrievalMode: payload.retrievalMode,
       };
       setTurns((prev) => [...prev, assistantTurn]);
     } catch (err) {
@@ -120,13 +109,11 @@ export function BoardAssistantPanel({
       >
         <div className="flex items-center justify-between gap-2 border-b border-hairline px-5 py-4 pr-12">
           <div className="min-w-0">
-            <h2 className="flex items-center gap-2 text-base font-semibold">
+            <SidePanelTitle className="flex items-center gap-2 text-base font-semibold">
               <Sparkles className="size-4 text-primary" aria-hidden="true" />
               Board Assistant
-            </h2>
-            <p className="truncate text-xs text-muted-foreground">
-              Hybrid RAG across all saved jobs, outreach status &amp; Drive history
-            </p>
+            </SidePanelTitle>
+            <SidePanelDescription>Search saved applications, outreach, and Drive history.</SidePanelDescription>
           </div>
           {turns.length > 0 && (
             <Button
@@ -137,6 +124,7 @@ export function BoardAssistantPanel({
                 setTurns([]);
                 setError(null);
               }}
+              disabled={sending}
               title="Clear board chat"
               aria-label="Clear board chat"
               className="h-7 px-2 text-xs text-muted-foreground"
@@ -148,19 +136,13 @@ export function BoardAssistantPanel({
 
         <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
           {error && (
-            <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+            <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
               {error}
             </div>
           )}
 
           {turns.length === 0 ? (
             <div className="space-y-4">
-              <div className="rounded-xl border border-hairline bg-surface/60 p-4 text-xs text-muted-foreground">
-                <p className="font-medium text-foreground">Ask anything across your entire pipeline.</p>
-                <p className="mt-1 leading-relaxed">
-                  Every saved job acts as a RAG document (company, role, stage, outreach status, stack/JD summary, and historical Drive companies).
-                </p>
-              </div>
               <div className="space-y-2">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                   Quick prompts
@@ -211,7 +193,7 @@ export function BoardAssistantPanel({
                         }}
                         className="h-6 gap-1 rounded-full border border-hairline bg-surface/70 px-2 text-[11px] text-muted-foreground hover:text-foreground"
                       >
-                        <span className="max-w-[140px] truncate">{job.company}</span>
+                        <span className="max-w-[200px] truncate" title={`${job.company} · ${job.role}`}>{job.company} · {job.role}</span>
                         <Badge variant="outline" className="h-4 px-1 text-[10px]">
                           {statusLabel(job.status)}
                         </Badge>
@@ -225,7 +207,7 @@ export function BoardAssistantPanel({
           )}
 
           {sending && (
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <div role="status" className="flex items-center gap-2 text-xs text-muted-foreground">
               <Loader2 className="size-3.5 animate-spin text-primary" aria-hidden="true" />
               <span>Searching your saved applications…</span>
             </div>
@@ -243,10 +225,12 @@ export function BoardAssistantPanel({
             <Textarea
               ref={textareaRef}
               rows={2}
+              maxLength={2000}
+              aria-label="Question about your applications"
               value={input}
               onChange={(event) => setInput(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === 'Enter' && !event.shiftKey) {
+                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                   event.preventDefault();
                   void sendQuestion();
                 }

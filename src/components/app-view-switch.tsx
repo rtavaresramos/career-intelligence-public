@@ -61,8 +61,8 @@ interface AppViewSwitchProps {
   onRequestDelete: (job: JobApplication, trigger?: HTMLElement | null) => void;
   onTriageAccept: JobBoardProps['onTriageAccept'];
   onTriageReject: JobBoardProps['onTriageReject'];
-  onUndoPreferenceSignal: JobBoardProps['onUndoPreferenceSignal'];
-  onResetPreferences: JobBoardProps['onResetPreferences'];
+  onUndoPreferenceSignal: (id: string) => Promise<void>;
+  onResetPreferences: () => Promise<void>;
   profileRepository?: ProfileRepository;
   roadmapRepository?: RoadmapRepository;
   evaluationRepository?: EvaluationRepository;
@@ -275,8 +275,6 @@ export function AppViewSwitch({
         moveStatus={moveStatus}
         onTriageAccept={onTriageAccept}
         onTriageReject={onTriageReject}
-        onUndoPreferenceSignal={onUndoPreferenceSignal}
-        onResetPreferences={onResetPreferences}
         canAnalyze={canAnalyze}
         onAnalyze={onAnalyze}
       />

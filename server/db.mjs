@@ -23,7 +23,7 @@ import {
 } from './validation.mjs';
 
 export function resolvePrivateDataDir(customDir) {
-  const dir = customDir || process.env.CAREER_INTELLIGENCE_DATA_DIR || path.join(os.homedir(), '.career-intelligence');
+  const dir = customDir || process.env.CAREER_INTELLIGENCE_DATA_DIR || path.join(os.homedir(), '.career-intelligence-starter');
   return path.resolve(dir);
 }
 

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { normalizeCompanyKey } from '../src/domain/application-quality-checks.ts';
 import { cosineSimilarity, mergeHybridScores } from '../src/domain/hybrid-rag.ts';
 import { rankEvidenceForJob } from '../src/domain/hr-screen-playbook.ts';
 import { desiredPositions } from '../src/domain/profile.ts';
@@ -11,17 +12,75 @@ function sha256(text) {
   return createHash('sha256').update(text).digest('hex');
 }
 
-function normalizeOllamaRoot(env = process.env) {
+export function normalizeOllamaRoot(env = process.env) {
   const raw = env.OLLAMA_BASE_URL?.trim() || env.OPENAI_BASE_URL?.trim() || DEFAULT_OLLAMA_BASE_URL;
   try {
     const parsed = new URL(raw);
-    if (parsed.hostname !== '127.0.0.1' && parsed.hostname !== 'localhost' && parsed.hostname !== '::1') {
+    if (!['http:', 'https:'].includes(parsed.protocol)) return DEFAULT_OLLAMA_BASE_URL;
+    if (parsed.hostname !== '127.0.0.1' && parsed.hostname !== 'localhost' && parsed.hostname !== '[::1]') {
       return DEFAULT_OLLAMA_BASE_URL;
     }
     return `${parsed.protocol}//${parsed.host}`;
   } catch {
     return DEFAULT_OLLAMA_BASE_URL;
   }
+}
+
+function normalizeBoardText(value) {
+  return String(value ?? '').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+}
+
+export function formatBoardApplication(app, descriptionLimit = 2400) {
+  const contact = app.hiringContact;
+  return [
+    `Company: ${app.company} | Role: ${app.role} | Stage: ${app.status}`,
+    app.location && `Location: ${app.location}`,
+    app.appliedAt && `Applied: ${app.appliedAt}`,
+    (contact?.name || contact?.role) && `Hiring contact: ${[contact.name, contact.role].filter(Boolean).join(', ')}`,
+    `Outreach: ${contact?.sentAt ? `sent ${contact.sentAt}` : 'no send recorded'}`,
+    ...(app.statusEvents ?? []).slice(-8).reverse().map((event) =>
+      `Status event: ${event.occurredAt} | ${event.fromStatus ?? 'Created'} → ${event.toStatus}${event.note ? ` | ${event.note.slice(0, 180)}` : ''}`),
+    `Job description and summary: ${[app.jobSummary, app.jobDescription].filter(Boolean).join('\n').slice(0, descriptionLimit)}`,
+  ].filter(Boolean).join('\n');
+}
+
+export function boardRetrievalDocuments(query, applications, historicalCompanies = []) {
+  const queryText = normalizeBoardText(query);
+  const companyQuery = ` ${normalizeCompanyKey(query)} `;
+  const terms = [...new Set(queryText.match(/[a-z0-9][a-z0-9+#.-]+/g) ?? [])]
+    .map((term) => term.replace(/[.-]+$/, ''))
+    .filter((term) => !['did', 'which', 'what', 'the', 'for', 'with', 'are', 'and', 'that', 'about', 'job', 'jobs', 'application', 'applications', 'apply', 'applied', 'status'].includes(term));
+  const openJobs = /\b(open|active) (jobs?|roles?|positions?|applications?)\b/i.test(queryText);
+  const eligible = openJobs ? applications.filter((app) => !['Encerrada', 'Rejeitada'].includes(app.status)) : applications;
+  const documents = [
+    ...eligible.map((record) => ({ id: `job-rag:${record.id}`, record, text: formatBoardApplication(record) })),
+    ...historicalCompanies.map((record, index) => ({
+      id: `drive-rag:${index}`,
+      record,
+      historical: true,
+      text: `Drive history: ${record.company} | ${record.count} prior application(s) | Roles: ${(record.roles ?? []).join(', ')}`,
+    })),
+  ];
+
+  return documents.map((document) => {
+    const key = normalizeCompanyKey(document.record.company ?? '');
+    const exact = Boolean(key && companyQuery.includes(` ${key} `));
+    const text = normalizeBoardText(`${document.text}\n${document.record.jobDescription ?? ''}`);
+    const lexical = terms.reduce((score, term) => score + (text.includes(term) ? 1 : 0), 0);
+    const { status, hiringContact } = document.record;
+    const pending = /follow[- ]?up|outreach|mensagem/i.test(queryText)
+      && (status === 'Aplicado' || status === 'Follow-up') && !hiringContact?.sentAt;
+    return { ...document, exact, lexical: lexical + (pending ? 3 : 0) };
+  });
+}
+
+export function selectBoardDocuments(documents, limit) {
+  const ranked = [...documents].sort((a, b) => Number(b.exact) - Number(a.exact) || (b.score ?? b.lexical) - (a.score ?? a.lexical));
+  return {
+    items: ranked.filter((doc) => !doc.historical).slice(0, limit).map((doc) => doc.record),
+    history: ranked.filter((doc) => doc.historical && (doc.exact || doc.lexical > 0))
+      .slice(0, limit).map((doc) => doc.text),
+  };
 }
 
 export async function fetchOllamaEmbeddings({
@@ -37,6 +96,7 @@ export async function fetchOllamaEmbeddings({
   try {
     const response = await fetchImpl(`${baseUrl.replace(/\/$/, '')}/api/embed`, {
       method: 'POST',
+      redirect: 'error',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ model, input: texts }),
       signal: controller.signal,
@@ -233,82 +293,39 @@ export function createEmbeddingStore(db, options = {}) {
     };
   }
 
-  async function rankApplicationsHybrid(query, applications, { limit = 8, env = process.env } = {}) {
-    if (!applications.length) {
-      return { retrievalMode: 'lexical', model: null, items: [] };
-    }
-
+  async function rankApplicationsHybrid(query, applications, { limit = 8, historicalCompanies = [], env = process.env } = {}) {
     const cleanQuery = String(query ?? '').trim();
-    const queryLower = cleanQuery.toLowerCase();
-    const queryTokens = queryLower
-      .normalize('NFD')
-      .replace(/\p{Diacritic}/gu, '')
-      .split(/[^a-z0-9+#.-]+/)
-      .filter((t) => t.length >= 2);
-
-    const lexicalById = new Map();
-    for (const app of applications) {
-      const companyLower = (app.company ?? '').toLowerCase();
-      const roleLower = (app.role ?? '').toLowerCase();
-      const statusLower = (app.status ?? '').toLowerCase();
-      const docText = `${app.company} ${app.role} ${app.status} ${app.location ?? ''} ${app.jobSummary ?? app.jobDescription ?? ''}`.toLowerCase();
-      let score = 0;
-      if (companyLower && queryLower.includes(companyLower)) score += 30;
-      if (roleLower && queryLower.includes(roleLower)) score += 15;
-      for (const tok of queryTokens) {
-        if (companyLower.includes(tok)) score += 10;
-        else if (roleLower.includes(tok)) score += 5;
-        else if (statusLower.includes(tok)) score += 4;
-        else if (docText.includes(tok)) score += 2;
-      }
-      if (/follow[- ]?up|outreach|mensagem|enviei|sent/i.test(cleanQuery) && (app.status === 'Aplicado' || app.status === 'Follow-up')) {
-        score += 8;
-      }
-      lexicalById.set(app.id, score);
-    }
-
+    const documents = boardRetrievalDocuments(cleanQuery, applications, historicalCompanies);
     const model = env.CAREER_EMBED_MODEL?.trim() || DEFAULT_EMBED_MODEL;
     const baseUrl = normalizeOllamaRoot(env);
-    const entries = applications.map((app) => ({
-      id: `job-rag:${app.id}`,
-      text: [
-        `Company: ${app.company}`,
-        `Role: ${app.role}`,
-        `Stage: ${app.status}`,
-        app.location ? `Location: ${app.location}` : '',
-        `Description: ${String(app.jobSummary || app.jobDescription || '').slice(0, 1_800)}`,
-      ].filter(Boolean).join('\n'),
-    }));
 
     let queryVector = null;
     let vectors = null;
     try {
-      const queryResult = await embedFn({ texts: [cleanQuery.slice(0, 2_000)], model, baseUrl });
-      if (queryResult?.[0]?.length) {
-        queryVector = queryResult[0];
-        vectors = await embedCached(entries, { model, baseUrl });
+      if (documents.length) {
+        const queryResult = await embedFn({ texts: [cleanQuery.slice(0, 2_000)], model, baseUrl });
+        if (queryResult?.[0]?.length) {
+          queryVector = queryResult[0];
+          vectors = await embedCached(documents, { model, baseUrl });
+        }
       }
     } catch {
       queryVector = null;
       vectors = null;
     }
 
-    const maxLexical = Math.max(1, ...lexicalById.values());
-    const scored = applications.map((app, index) => {
-      const lex = lexicalById.get(app.id) ?? 0;
-      const vec = vectors?.get(entries[index].id);
-      const sem = queryVector && vec ? cosineSimilarity(queryVector, vec) : null;
-      const combined = sem !== null
-        ? (lex / maxLexical) * 1.4 + sem * 2.0 + (lex >= 20 ? 3 : 0)
-        : lex;
-      return { app, score: combined };
-    });
+    const hybrid = Boolean(queryVector && vectors?.size);
+    const maxLexical = documents.reduce((max, doc) => Math.max(max, doc.lexical), 1);
+    const scored = hybrid ? documents.map((document) => {
+      const vector = vectors.get(document.id);
+      const similarity = vector ? cosineSimilarity(queryVector, vector) : 0;
+      return { ...document, score: (document.lexical / maxLexical) * 2 + similarity };
+    }) : documents;
 
-    scored.sort((a, b) => b.score - a.score);
     return {
-      retrievalMode: queryVector && vectors ? 'hybrid' : 'lexical',
-      model: queryVector && vectors ? model : null,
-      items: scored.slice(0, Math.max(1, limit)).map((entry) => entry.app),
+      retrievalMode: hybrid ? 'hybrid' : 'lexical',
+      model: hybrid ? model : null,
+      ...selectBoardDocuments(scored, limit),
     };
   }
 

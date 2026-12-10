@@ -307,14 +307,14 @@ export function createBffHandler(options) {
         }
       }
 
-      if (pathname === '/api/assistant/board' && req.method === 'POST') {
-        const body = await readJsonBody(req);
+      if (pathname === '/api/assistant/board' && method === 'POST') {
+        const body = await readJsonBodyStream(request, 64 * 1024);
         const result = await askBoardAssistant({
           repository,
           message: body?.message ?? '',
           history: Array.isArray(body?.history) ? body.history : [],
         });
-        return sendJson(res, 200, result);
+        return finish(200, 'OK', result);
       }
 
       if (pathname === '/api/qa-bank') {
