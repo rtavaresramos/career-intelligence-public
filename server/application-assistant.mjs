@@ -286,6 +286,18 @@ export async function askBoardAssistant({
   if (question.length > 2000) throw serviceError('Use 2,000 characters or fewer.', 400, 'PROMPT_TOO_LONG');
 
   const applications = repository.listApplications('');
+  if (/^which (?:submitted|applied) (?:jobs|applications) (?:still )?need follow[- ]?up(?: outreach)?\??$/i.test(question)) {
+    const pending = applications.filter((app) =>
+      ['Aplicado', 'Follow-up'].includes(app.status) && !app.hiringContact?.sentAt);
+    return {
+      reply: pending.length
+        ? `Applications with no outreach sent:\n${pending.map((app) => `- ${app.company} · ${app.role} (${app.status})`).join('\n')}`
+        : 'No submitted applications are missing an outreach send date.',
+      matchedJobs: pending.slice(0, 4).map(({ id, company, role, status }) => ({ id, company, role, status })),
+      retrievalMode: 'structured',
+      model: null,
+    };
+  }
   const historicalCompanies = repository.profiles.read().historicalCompanies ?? [];
   const prior = Array.isArray(history)
     ? history.filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')

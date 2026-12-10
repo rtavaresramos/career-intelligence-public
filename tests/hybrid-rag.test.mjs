@@ -303,6 +303,24 @@ test('board assistant HTTP route rejects invalid prompts through the BFF handler
   assert.equal(body.code, 'EMPTY_PROMPT');
 });
 
+test('board assistant lists follow-up outreach from saved stages and send dates', async () => {
+  const { askBoardAssistant } = await import('../server/application-assistant.mjs');
+  const result = await askBoardAssistant({
+    repository: {
+      listApplications: () => [
+        { id: '1', company: 'Synthetic Quartz', role: 'Developer', status: 'Aplicado' },
+        { id: '2', company: 'Synthetic Cedar', role: 'Developer', status: 'Follow-up', hiringContact: { sentAt: '2026-01-03' } },
+        { id: '3', company: 'Synthetic Pine', role: 'Developer', status: 'Para avaliar' },
+      ],
+    },
+    message: 'Which submitted applications still need follow-up outreach?',
+  });
+  assert.equal(result.retrievalMode, 'structured');
+  assert.match(result.reply, /Synthetic Quartz/);
+  assert.doesNotMatch(result.reply, /Synthetic Cedar|Synthetic Pine/);
+  assert.deepEqual(result.matchedJobs.map((job) => job.id), ['1']);
+});
+
 test('askBoardAssistant uses Hybrid RAG over saved applications and checks historical Drive companies', async () => {
   const { askBoardAssistant } = await import('../server/application-assistant.mjs');
   const { SqliteStorageRepository } = await import('../server/db.mjs');
