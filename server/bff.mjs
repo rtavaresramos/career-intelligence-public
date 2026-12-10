@@ -435,7 +435,7 @@ export function createBffHandler(options) {
       }
 
       if (pathname === '/api/roadmap' && (method === 'GET' || method === 'PUT')) {
-        return handleRoadmapRoute(method, request, repository, readJsonBodyStream, finish);
+        return await handleRoadmapRoute(method, request, repository, readJsonBodyStream, finish);
       }
 
       if (pathname === '/api/overview' && method === 'GET') {

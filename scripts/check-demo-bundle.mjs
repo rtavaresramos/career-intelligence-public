@@ -9,6 +9,7 @@ const FORBIDDEN_PATTERNS = [
   '/api/applications',
   '/api/overview',
   '/api/profile',
+  '/api/roadmap',
   '/api/pdf/text',
   'node:sqlite',
   '127.0.0.1:4190',

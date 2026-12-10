@@ -1,3 +1,5 @@
+import { AI_TRANSITION_MILESTONES } from './ai-field-guide.ts';
+
 export type RoadmapPhaseId = 'phase-1' | 'phase-2' | 'phase-3';
 
 export type RoadmapTag =
@@ -357,7 +359,35 @@ export function createDefaultRoadmapState(): RoadmapState {
   };
 }
 
+export interface RoadmapAppendResult {
+  state: RoadmapState;
+  addedCount: number;
+}
+
+export function missingAiTransitionMilestones(tasks: readonly RoadmapTask[]) {
+  const ids = new Set(tasks.map((task) => task.id));
+  return AI_TRANSITION_MILESTONES.filter((milestone) => !ids.has(milestone.id));
+}
+
+export function nextRoadmapTimestamp(previous: string): string {
+  return new Date(Math.max(Date.now(), (Date.parse(previous) || 0) + 1)).toISOString();
+}
+
+export function appendAiTransitionMilestones(state: RoadmapState): RoadmapAppendResult {
+  const missing = missingAiTransitionMilestones(state.tasks);
+  if (!missing.length) return { state, addedCount: 0 };
+  return {
+    state: {
+      ...state,
+      tasks: [...state.tasks, ...missing.map((milestone) => ({ ...milestone, done: false, custom: true }))],
+      updatedAt: nextRoadmapTimestamp(state.updatedAt),
+    },
+    addedCount: missing.length,
+  };
+}
+
 export interface RoadmapRepository {
   read(): Promise<RoadmapState>;
-  save(state: RoadmapState): Promise<RoadmapState>;
+  save(state: RoadmapState, expectedUpdatedAt: string): Promise<RoadmapState>;
+  appendAiTransitionMilestones(): Promise<RoadmapAppendResult>;
 }

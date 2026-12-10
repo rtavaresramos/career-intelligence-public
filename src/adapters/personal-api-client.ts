@@ -65,6 +65,15 @@ export const personalApiClient: PersonalApiClient = {
     });
   },
 
+  appendAiTransitionMilestones() {
+    return fetch('/api/roadmap', {
+      method: 'PUT',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ operation: 'append-ai-transition-milestones' }),
+    });
+  },
+
   fetchTtsAudio(payload, signal) {
     return fetch('/api/tts', {
       method: 'POST',

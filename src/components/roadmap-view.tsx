@@ -20,9 +20,10 @@ import {
   SelectValue,
 } from '@personal-platform/ui';
 import { Minus, Plus, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
-import { AI_TRANSITION_MILESTONES } from '../domain/ai-field-guide.ts';
 import {
+  appendAiTransitionMilestones,
   createDefaultRoadmapState,
+  missingAiTransitionMilestones,
   ROADMAP_PHASES,
   WEEKLY_TARGETS,
   type RoadmapPhaseId,
@@ -89,6 +90,10 @@ function countAppsLast7Days(applications: JobApplication[]): { added: number; in
 export function RoadmapView({ repository, applications = [] }: RoadmapViewProps) {
   const [state, setState] = React.useState<RoadmapState>(createDefaultRoadmapState);
   const [loading, setLoading] = React.useState(Boolean(repository));
+  const [loaded, setLoaded] = React.useState(!repository);
+  const [saving, setSaving] = React.useState(false);
+  const writing = React.useRef(false);
+  const canEdit = loaded && !loading && !saving;
   const [error, setError] = React.useState<string | null>(null);
   const [addedNotice, setAddedNotice] = React.useState<string | null>(null);
   const [phaseFilter, setPhaseFilter] = React.useState<string>('all');
@@ -103,16 +108,18 @@ export function RoadmapView({ repository, applications = [] }: RoadmapViewProps)
     if (!repository) return;
     let active = true;
     setLoading(true);
+    setLoaded(false);
     void repository
       .read()
       .then((loaded) => {
         if (!active) return;
         setState(loaded);
+        setLoaded(true);
         setError(null);
       })
       .catch(() => {
         if (!active) return;
-        setError('Could not load saved roadmap. Showing default plan.');
+        setError('Could not load the saved roadmap. Reopen this page to try again.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -122,20 +129,29 @@ export function RoadmapView({ repository, applications = [] }: RoadmapViewProps)
     };
   }, [repository]);
 
-  const commit = React.useCallback(
-    (updater: (prev: RoadmapState) => RoadmapState) => {
-      setState((prev) => {
-        const next = { ...updater(prev), updatedAt: new Date().toISOString() };
-        if (repository) {
-          void repository.save(next).catch(() => {
-            setError('Could not save roadmap changes.');
-          });
-        }
-        return next;
-      });
-    },
-    [repository],
-  );
+  const writeRoadmap = async (write: () => Promise<RoadmapState>) => {
+    if (!canEdit || writing.current) return false;
+    writing.current = true;
+    setSaving(true);
+    setError(null);
+    setAddedNotice(null);
+    try {
+      setState(await write());
+      return true;
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Could not save roadmap changes.');
+      return false;
+    } finally {
+      writing.current = false;
+      setSaving(false);
+    }
+  };
+
+  const commit = (updater: (prev: RoadmapState) => RoadmapState) =>
+    writeRoadmap(async () => {
+      const next = updater(state);
+      return repository ? repository.save(next, state.updatedAt) : next;
+    });
 
   const toggleTask = (taskId: string) => {
     commit((prev) => ({
@@ -152,7 +168,7 @@ export function RoadmapView({ repository, applications = [] }: RoadmapViewProps)
     }));
   };
 
-  const addTask = (phaseId: RoadmapPhaseId) => {
+  const addTask = async (phaseId: RoadmapPhaseId) => {
     const draft = drafts[phaseId];
     const title = draft.title.trim();
     if (!title) return;
@@ -165,8 +181,11 @@ export function RoadmapView({ repository, applications = [] }: RoadmapViewProps)
       done: false,
       custom: true,
     };
-    commit((prev) => ({ ...prev, tasks: [...prev.tasks, newTask] }));
-    setDrafts((prev) => ({ ...prev, [phaseId]: { ...prev[phaseId], title: '' } }));
+    if (await commit((prev) => ({ ...prev, tasks: [...prev.tasks, newTask] }))) {
+      setDrafts((prev) => prev[phaseId].title === draft.title
+        ? { ...prev, [phaseId]: { ...prev[phaseId], title: '' } }
+        : prev);
+    }
   };
 
   const removeTask = (taskId: string) => {
@@ -203,26 +222,16 @@ export function RoadmapView({ repository, applications = [] }: RoadmapViewProps)
   const overallPercent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
   const liveApps = React.useMemo(() => countAppsLast7Days(applications), [applications]);
 
-  const missingAiMilestones = React.useMemo(() => {
-    const existingIds = new Set(state.tasks.map((t) => t.id));
-    return AI_TRANSITION_MILESTONES.filter((item) => !existingIds.has(item.id));
-  }, [state.tasks]);
-
-  // Strictly additive & opt-in: never modifies or removes existing tasks.
-  const appendAiTransitionMilestones = () => {
-    if (missingAiMilestones.length === 0) return;
-    const toAdd: RoadmapTask[] = missingAiMilestones.map((item) => ({
-      ...item,
-      done: false,
-      custom: true,
-    }));
-    commit((prev) => {
-      const existingIds = new Set(prev.tasks.map((t) => t.id));
-      const fresh = toAdd.filter((t) => !existingIds.has(t.id));
-      return fresh.length ? { ...prev, tasks: [...prev.tasks, ...fresh] } : prev;
-    });
-    setAddedNotice(`Added ${toAdd.length} AI transition milestone(s) without altering your existing roadmap tasks.`);
-  };
+  const missingAiMilestones = missingAiTransitionMilestones(state.tasks);
+  const addAiTransitionMilestones = () => writeRoadmap(async () => {
+    const result = repository
+      ? await repository.appendAiTransitionMilestones()
+      : appendAiTransitionMilestones(state);
+    setAddedNotice(result.addedCount === 0
+      ? 'The AI transition milestones are already on your roadmap.'
+      : `Added ${result.addedCount} AI transition ${result.addedCount === 1 ? 'milestone' : 'milestones'}.`);
+    return result.state;
+  });
 
   const visiblePhases = ROADMAP_PHASES.filter(
     (phase) => phaseFilter === 'all' || phase.id === phaseFilter,
@@ -247,12 +256,13 @@ export function RoadmapView({ repository, applications = [] }: RoadmapViewProps)
             Daily job-search execution plan · Mid-level to Senior · Berlin / Remote Germany (English-first)
           </p>
         </div>
-        {missingAiMilestones.length > 0 && (
+        {loaded && missingAiMilestones.length > 0 && (
           <Button
             type="button"
             variant="glass"
             size="sm"
-            onClick={appendAiTransitionMilestones}
+            onClick={addAiTransitionMilestones}
+            disabled={!canEdit}
             title="Appends optional AI Engineering transition milestones without changing or removing your existing tasks"
             className="gap-1.5"
           >
@@ -350,6 +360,7 @@ export function RoadmapView({ repository, applications = [] }: RoadmapViewProps)
               variant="ghost"
               size="sm"
               onClick={resetWeeklyCounters}
+              disabled={!canEdit}
               title="Reset weekly counters"
             >
               <RotateCcw className="size-3.5" aria-hidden="true" />
@@ -373,7 +384,7 @@ export function RoadmapView({ repository, applications = [] }: RoadmapViewProps)
                       className="size-6"
                       aria-label={`Decrease ${label}`}
                       onClick={() => stepCounter(key, -1)}
-                      disabled={value === 0}
+                      disabled={!canEdit || value === 0}
                     >
                       <Minus className="size-3" aria-hidden="true" />
                     </Button>
@@ -391,6 +402,7 @@ export function RoadmapView({ repository, applications = [] }: RoadmapViewProps)
                       className="size-6"
                       aria-label={`Increase ${label}`}
                       onClick={() => stepCounter(key, 1)}
+                      disabled={!canEdit}
                     >
                       <Plus className="size-3" aria-hidden="true" />
                     </Button>
@@ -495,6 +507,7 @@ export function RoadmapView({ repository, applications = [] }: RoadmapViewProps)
                                 <Checkbox
                                   id={inputId}
                                   checked={task.done}
+                                  disabled={!canEdit}
                                   onCheckedChange={() => toggleTask(task.id)}
                                   className="mt-0.5"
                                 />
@@ -519,6 +532,7 @@ export function RoadmapView({ repository, applications = [] }: RoadmapViewProps)
                                     className="size-6 text-muted-foreground hover:text-destructive"
                                     aria-label={`Remove task ${task.title}`}
                                     onClick={() => removeTask(task.id)}
+                                    disabled={!canEdit}
                                   >
                                     <Trash2 className="size-3.5" aria-hidden="true" />
                                   </Button>
@@ -575,7 +589,7 @@ export function RoadmapView({ repository, applications = [] }: RoadmapViewProps)
                       ))}
                     </SelectContent>
                   </Select>
-                  <Button type="submit" size="sm" variant="outline" disabled={!draft.title.trim()}>
+                  <Button type="submit" size="sm" variant="outline" disabled={!canEdit || !draft.title.trim()}>
                     <Plus className="size-3.5" aria-hidden="true" />
                     Add
                   </Button>

@@ -19,6 +19,7 @@ export interface PersonalApiClient {
     message: string;
     history?: Array<{ role: 'user' | 'assistant'; content: string }>;
   }): Promise<Response>;
+  appendAiTransitionMilestones(): Promise<Response>;
   fetchTtsAudio(payload: { text: string; language: string }, signal?: AbortSignal): Promise<Response>;
 }
 
