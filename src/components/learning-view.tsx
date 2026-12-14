@@ -21,6 +21,7 @@ import {
   CheckCircle2,
   Circle,
   Clock,
+  Compass,
   ExternalLink,
   GraduationCap,
   Play,
@@ -29,14 +30,21 @@ import {
 } from 'lucide-react';
 import * as React from 'react';
 import {
+  CAREER_TRACK_META,
   CURATED_FIELD_GUIDE_RESOURCES,
+  DEMO_DIAGNOSTIC_PERSONAS,
   SKILL_TIER_META,
   evaluateSkillRadar,
   readCompletedResourceIds,
+  readDiagnosticProfile,
+  recommendCareerTrack,
   writeCompletedResourceIds,
+  writeDiagnosticProfile,
+  type DiagnosticProfile,
   type ReadingCategory,
   type SkillTier,
 } from '../domain/ai-field-guide.ts';
+import type { ApplicationMode } from '../domain/types.ts';
 import {
   LEARNING_TRACKS,
   flattenTrackLessons,
@@ -55,6 +63,8 @@ type LearningSubTab = 'playlist' | 'radar' | 'reading';
 
 export interface LearningViewProps {
   profile?: Partial<Profile> | null;
+  mode?: ApplicationMode;
+  onOpenDiagnostic?: () => void;
 }
 
 function getTrackProgress(store: LearningProgressStore, trackId: string): LearningTrackProgress {
@@ -62,8 +72,9 @@ function getTrackProgress(store: LearningProgressStore, trackId: string): Learni
   return entry && typeof entry === 'object' ? entry : {};
 }
 
-const READING_FILTERS: readonly { id: 'all' | ReadingCategory; label: string }[] = [
+const READING_FILTERS: readonly { id: 'all' | 'for-track' | ReadingCategory; label: string }[] = [
   { id: 'all', label: 'All resources' },
+  { id: 'for-track', label: 'For my track' },
   { id: 'architecture', label: 'Production case studies' },
   { id: 'interviews', label: 'Interview & transition guides' },
   { id: 'books-courses', label: 'Books & courses' },
@@ -71,16 +82,37 @@ const READING_FILTERS: readonly { id: 'all' | ReadingCategory; label: string }[]
 
 const SKILL_TIERS: readonly SkillTier[] = ['must-have', 'high-value', 'differentiator'];
 
-export function LearningView({ profile }: LearningViewProps) {
+export function LearningView({ profile, mode = 'personal', onOpenDiagnostic }: LearningViewProps) {
   const [subTab, setSubTab] = React.useState<LearningSubTab>('playlist');
   const [progress, setProgress] = React.useState<LearningProgressStore>(() => readLearningProgress());
+  const [diagnostic, setDiagnostic] = React.useState<DiagnosticProfile | null>(() => readDiagnosticProfile());
   const [trackId, setTrackId] = React.useState<string>(() => {
     const initial = readLearningProgress();
-    return typeof initial.trackId === 'string' ? initial.trackId : LEARNING_TRACKS[0].id;
+    if (typeof initial.trackId === 'string') return initial.trackId;
+    const savedDiag = readDiagnosticProfile();
+    if (savedDiag?.primaryTrack) return savedDiag.primaryTrack;
+    return LEARNING_TRACKS[0].id;
   });
+
+  React.useEffect(() => {
+    const onUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<DiagnosticProfile>).detail ?? readDiagnosticProfile();
+      if (!detail) return;
+      setDiagnostic(detail);
+      setPlaying(false);
+      setTrackId(detail.primaryTrack);
+      setProgress((prev) => {
+        const next = { ...prev, trackId: detail.primaryTrack };
+        writeLearningProgress(next);
+        return next;
+      });
+    };
+    window.addEventListener('ci:diagnostic-updated', onUpdated);
+    return () => window.removeEventListener('ci:diagnostic-updated', onUpdated);
+  }, []);
   const [playing, setPlaying] = React.useState(false);
   const [storageError, setStorageError] = React.useState<string | null>(null);
-  const [readingFilter, setReadingFilter] = React.useState<'all' | ReadingCategory>('all');
+  const [readingFilter, setReadingFilter] = React.useState<'all' | 'for-track' | ReadingCategory>('all');
   const [readIds, setReadIds] = React.useState<string[]>(() => readCompletedResourceIds());
   const playerRef = React.useRef<HTMLDivElement>(null);
 
@@ -101,16 +133,23 @@ export function LearningView({ profile }: LearningViewProps) {
   const videoSeconds = lessons.reduce((sum, l) => sum + (l.video ? l.durationSeconds : 0), 0);
   const courseSeconds = lessons.reduce((sum, l) => sum + (l.video ? 0 : l.durationSeconds), 0);
 
-  const evaluatedSkills = React.useMemo(() => evaluateSkillRadar(profile), [profile]);
+  const evaluatedSkills = React.useMemo(
+    () => evaluateSkillRadar(profile, diagnostic),
+    [profile, diagnostic],
+  );
   const coveredSkillCount = evaluatedSkills.filter((s) => s.presentInProfile).length;
   const readSet = React.useMemo(() => new Set(readIds), [readIds]);
-  const filteredResources = React.useMemo(
-    () =>
-      readingFilter === 'all'
-        ? CURATED_FIELD_GUIDE_RESOURCES
-        : CURATED_FIELD_GUIDE_RESOURCES.filter((item) => item.category === readingFilter),
-    [readingFilter],
-  );
+  const activeTrackId = diagnostic?.primaryTrack ?? track.careerTrackId;
+  const filteredResources = React.useMemo(() => {
+    if (readingFilter === 'all') return CURATED_FIELD_GUIDE_RESOURCES;
+    if (readingFilter === 'for-track') {
+      if (!activeTrackId) return CURATED_FIELD_GUIDE_RESOURCES;
+      return CURATED_FIELD_GUIDE_RESOURCES.filter(
+        (item) => !item.tracks || item.tracks.includes(activeTrackId),
+      );
+    }
+    return CURATED_FIELD_GUIDE_RESOURCES.filter((item) => item.category === readingFilter);
+  }, [readingFilter, activeTrackId]);
 
   const persist = (next: LearningProgressStore) => {
     setProgress(next);
@@ -183,17 +222,36 @@ export function LearningView({ profile }: LearningViewProps) {
                       persist({ ...progress, trackId: value });
                     }}
                   >
-                    <SelectTrigger aria-label="Select learning track" className="h-8 w-[270px] text-xs">
+                    <SelectTrigger aria-label="Select learning track" className="h-8 w-[290px] text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {LEARNING_TRACKS.map((entry) => (
                         <SelectItem key={entry.id} value={entry.id}>
-                          {entry.title}
+                          {entry.careerTrackId && diagnostic?.primaryTrack === entry.careerTrackId
+                            ? `${entry.title} ★`
+                            : entry.title}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
+                )}
+                {diagnostic && diagnostic.primaryTrack === track.careerTrackId && (
+                  <Badge variant="accent" className="text-[11px]">
+                    Recommended for you
+                  </Badge>
+                )}
+                {onOpenDiagnostic && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={onOpenDiagnostic}
+                    className="h-8 gap-1.5 px-2.5 text-xs"
+                  >
+                    <Compass className="size-3.5 text-primary" aria-hidden="true" />
+                    {diagnostic ? 'Retake diagnostic' : 'Personalize track'}
+                  </Button>
                 )}
               </div>
               <h2 className="text-xl font-semibold tracking-tight text-foreground">
@@ -249,6 +307,42 @@ export function LearningView({ profile }: LearningViewProps) {
                 className="h-full rounded-full bg-primary transition-all duration-300"
                 style={{ width: `${pct}%` }}
               />
+            </div>
+          )}
+
+          {/* Diagnostic recommendation summary or Demo Persona switcher */}
+          {(diagnostic || mode === 'demo') && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-surface/50 px-3 py-2 text-xs">
+              {diagnostic ? (
+                <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
+                  <Compass className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                  <span>
+                    <strong className="text-foreground">{CAREER_TRACK_META[diagnostic.primaryTrack].title}:</strong>{' '}
+                    {diagnostic.reason}
+                  </span>
+                </div>
+              ) : (
+                <span className="text-muted-foreground">Try a Demo transition persona to preview tailored tracks:</span>
+              )}
+              {mode === 'demo' && (
+                <div className="flex flex-wrap items-center gap-1">
+                  {DEMO_DIAGNOSTIC_PERSONAS.map((persona) => {
+                    const active = diagnostic?.background === persona.input.background;
+                    return (
+                      <Button
+                        key={persona.id}
+                        type="button"
+                        size="sm"
+                        variant={active ? 'glass-accent' : 'outline'}
+                        onClick={() => writeDiagnosticProfile(recommendCareerTrack(persona.input))}
+                        className="h-6 px-2 text-[11px]"
+                      >
+                        {persona.label}
+                      </Button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 
@@ -563,7 +657,24 @@ export function LearningView({ profile }: LearningViewProps) {
       )}
 
       {subTab === 'radar' && (
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="flex flex-col gap-4">
+          {diagnostic && (
+            <div className="rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-foreground">
+                  Track focus: {CAREER_TRACK_META[diagnostic.primaryTrack].title}
+                </span>
+                <Badge variant="accent" className="text-[11px]">
+                  Est. {CAREER_TRACK_META[diagnostic.primaryTrack].timeline}
+                </Badge>
+              </div>
+              <p className="mt-1 text-muted-foreground">
+                <strong className="text-foreground">Top gap to close:</strong>{' '}
+                {CAREER_TRACK_META[diagnostic.primaryTrack].primaryGap}
+              </p>
+            </div>
+          )}
+          <div className="grid gap-4 lg:grid-cols-3">
           {SKILL_TIERS.map((tier) => {
             const tierSkills = evaluatedSkills.filter((s) => s.tier === tier);
             const matched = tierSkills.filter((s) => s.presentInProfile).length;
@@ -604,6 +715,7 @@ export function LearningView({ profile }: LearningViewProps) {
               </Card>
             );
           })}
+          </div>
         </div>
       )}
 
@@ -634,6 +746,11 @@ export function LearningView({ profile }: LearningViewProps) {
                       <div className="flex items-start justify-between gap-2">
                         <span className="text-[11px] font-medium text-primary">{item.source}</span>
                         <div className="flex flex-wrap gap-1">
+                          {activeTrackId && item.tracks?.includes(activeTrackId) && (
+                            <Badge variant="accent" className="text-[10px]">
+                              Your track
+                            </Badge>
+                          )}
                           {item.tags.map((tag) => (
                             <Badge key={tag} variant="outline" className="text-[10px] font-normal">
                               {tag}

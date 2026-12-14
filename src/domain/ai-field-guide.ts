@@ -17,13 +17,81 @@ export type RoleArchetype =
   | 'ml-training'
   | 'product-eng';
 
+export type BackgroundTrackDiscipline =
+  | 'frontend'
+  | 'fullstack'
+  | 'backend'
+  | 'data-engineering'
+  | 'data-science'
+  | 'ml-engineering'
+  | 'other';
+
+export type AiExperienceTier = 'none' | 'api-demos' | 'production-ai';
+
 export interface DiagnosticProfile {
   primaryTrack: CareerTrackId;
+  secondaryTracks: CareerTrackId[];
   searchPhase: SearchPhase;
-  background: string;
+  background: BackgroundTrackDiscipline;
+  aiExperience: AiExperienceTier;
   coreTools: string[];
+  methodologies: string[];
+  targetRole: string;
+  reason: string;
   completedAt?: string;
 }
+
+export interface CareerTrackMeta {
+  id: CareerTrackId;
+  title: string;
+  shortTitle: string;
+  timeline: string;
+  uniqueEdge: string;
+  primaryGap: string;
+}
+
+export const CAREER_TRACK_META: Record<CareerTrackId, CareerTrackMeta> = {
+  'frontend-to-ai': {
+    id: 'frontend-to-ai',
+    title: 'Frontend / Full-Stack → AI Engineer',
+    shortTitle: 'Frontend / Full-Stack',
+    timeline: '2–3 months',
+    uniqueEdge: 'You can own the entire AI product end-to-end: UI, streaming UX, BFF/APIs, RAG, and evals.',
+    primaryGap: 'Backend/FastAPI APIs, retrieval pipelines, and LLM evaluation harnesses.',
+  },
+  'backend-to-ai': {
+    id: 'backend-to-ai',
+    title: 'Backend → AI Engineer',
+    shortTitle: 'Backend Engineer',
+    timeline: '2–3 months',
+    uniqueEdge: 'AI Engineering is 80% software engineering: APIs, reliability, caching, and latency are already your strengths.',
+    primaryGap: 'Structured LLM outputs, hybrid RAG search, agent loops, and golden-dataset evals.',
+  },
+  'data-eng-to-ai': {
+    id: 'data-eng-to-ai',
+    title: 'Data Engineer → AI Engineer',
+    shortTitle: 'Data Engineer',
+    timeline: '3–4 months',
+    uniqueEdge: 'Production RAG needs ingestion, chunking, and search pipelines — your native data-engineering strength.',
+    primaryGap: 'Application-layer APIs (FastAPI/Node), agent orchestration, and automated LLM evals.',
+  },
+  'ds-to-ai': {
+    id: 'ds-to-ai',
+    title: 'Data Scientist → AI Engineer',
+    shortTitle: 'Data Scientist',
+    timeline: '2–3 months',
+    uniqueEdge: 'You already hold the #1 2026 differentiator: statistical evaluation, golden datasets, and error analysis.',
+    primaryGap: 'Production engineering habits: typed APIs, Docker, CI/CD, and resilient service boundaries.',
+  },
+  'ml-to-ai': {
+    id: 'ml-to-ai',
+    title: 'ML Engineer → AI Engineer',
+    shortTitle: 'ML Engineer',
+    timeline: '4–6 weeks',
+    uniqueEdge: 'Shortest transition: you already understand embeddings, inference, and deployment at scale.',
+    primaryGap: 'Product/agentic patterns (MCP, tool orchestration) and LLM-native evals (LangSmith/Langfuse).',
+  },
+};
 
 export type SkillTier = 'must-have' | 'high-value' | 'differentiator';
 
@@ -49,6 +117,7 @@ export interface CuratedResource {
   summary: string;
   url: string;
   tags: readonly string[];
+  tracks?: readonly CareerTrackId[];
 }
 
 export const SKILL_TIER_META: Record<SkillTier, { label: string; description: string }> = {
@@ -149,13 +218,19 @@ export const FIELD_GUIDE_SKILLS: readonly FieldGuideSkill[] = [
   },
 ];
 
-export function evaluateSkillRadar(profile?: Partial<Profile> | null): EvaluatedSkill[] {
+export function evaluateSkillRadar(
+  profile?: Partial<Profile> | null,
+  diagnostic?: Pick<DiagnosticProfile, 'coreTools' | 'methodologies' | 'targetRole'> | null,
+): EvaluatedSkill[] {
   const corpus = [
     profile?.targetRole ?? '',
     ...(profile?.targetRoles ?? []),
     profile?.skills ?? '',
     profile?.experience ?? '',
     profile?.courses ?? '',
+    ...(diagnostic?.coreTools ?? []),
+    ...(diagnostic?.methodologies ?? []),
+    diagnostic?.targetRole ?? '',
   ].join('\n');
 
   return FIELD_GUIDE_SKILLS.map((skill) => ({
@@ -229,6 +304,47 @@ export const CURATED_FIELD_GUIDE_RESOURCES: readonly CuratedResource[] = [
     summary: 'Why full-stack TypeScript engineers have a strong end-to-end advantage and which backend/AI gaps to close first.',
     url: 'https://github.com/alexeygrigorev/ai-engineering-field-guide/blob/main/learning-paths/from-frontend-engineer.md',
     tags: ['Transition', 'Frontend → AI'],
+    tracks: ['frontend-to-ai'],
+  },
+  {
+    id: 'field-guide-backend-path',
+    title: 'Transition Guide: From Backend Engineer to AI Engineer',
+    source: 'AI Engineering Field Guide',
+    category: 'interviews',
+    summary: 'How to leverage API, concurrency, and distributed-systems skills while adding structured LLM outputs, RAG, and evals.',
+    url: 'https://github.com/alexeygrigorev/ai-engineering-field-guide/blob/main/learning-paths/from-backend-engineer.md',
+    tags: ['Transition', 'Backend → AI'],
+    tracks: ['backend-to-ai'],
+  },
+  {
+    id: 'field-guide-data-eng-path',
+    title: 'Transition Guide: From Data Engineer to AI Engineer',
+    source: 'AI Engineering Field Guide',
+    category: 'interviews',
+    summary: 'How ingestion, chunking, and search-pipeline expertise map directly to production RAG and agentic data layers.',
+    url: 'https://github.com/alexeygrigorev/ai-engineering-field-guide/blob/main/learning-paths/from-data-engineer.md',
+    tags: ['Transition', 'Data Eng → AI'],
+    tracks: ['data-eng-to-ai'],
+  },
+  {
+    id: 'field-guide-ds-path',
+    title: 'Transition Guide: From Data Scientist to AI Engineer',
+    source: 'AI Engineering Field Guide',
+    category: 'interviews',
+    summary: 'Turn experimentation and statistical evaluation rigor into production-grade typed APIs, Docker services, and CI/CD eval gates.',
+    url: 'https://github.com/alexeygrigorev/ai-engineering-field-guide/blob/main/learning-paths/from-data-scientist.md',
+    tags: ['Transition', 'Data Science → AI'],
+    tracks: ['ds-to-ai'],
+  },
+  {
+    id: 'field-guide-ml-path',
+    title: 'Transition Guide: From ML Engineer to AI Engineer',
+    source: 'AI Engineering Field Guide',
+    category: 'interviews',
+    summary: 'Fast-track 4–6 week bridge from model training and inference infra into agentic orchestration, MCP, and LLM-native evals.',
+    url: 'https://github.com/alexeygrigorev/ai-engineering-field-guide/blob/main/learning-paths/from-ml-engineer.md',
+    tags: ['Transition', 'ML → AI'],
+    tracks: ['ml-to-ai'],
   },
   {
     id: 'field-guide-portfolio',
@@ -399,3 +515,179 @@ export const AI_TRANSITION_MILESTONES: readonly SuggestedRoadmapMilestone[] = [
     tag: 'LinkedIn',
   },
 ];
+
+export interface DiagnosticInput {
+  background: BackgroundTrackDiscipline;
+  aiExperience: AiExperienceTier;
+  coreTools: string[];
+  methodologies: string[];
+  targetRole: string;
+  searchPhase: SearchPhase;
+}
+
+export function recommendCareerTrack(input: DiagnosticInput): DiagnosticProfile {
+  const scores: Record<CareerTrackId, number> = {
+    'frontend-to-ai': 0,
+    'backend-to-ai': 0,
+    'data-eng-to-ai': 0,
+    'ds-to-ai': 0,
+    'ml-to-ai': 0,
+  };
+
+  if (input.background === 'frontend' || input.background === 'fullstack') scores['frontend-to-ai'] += 10;
+  if (input.background === 'backend') scores['backend-to-ai'] += 10;
+  if (input.background === 'data-engineering') scores['data-eng-to-ai'] += 10;
+  if (input.background === 'data-science') scores['ds-to-ai'] += 10;
+  if (input.background === 'ml-engineering') scores['ml-to-ai'] += 10;
+  if (input.background === 'other') {
+    scores['frontend-to-ai'] += 5;
+    scores['backend-to-ai'] += 5;
+  }
+
+  const toolCorpus = input.coreTools.join(' ').toLowerCase();
+  if (/react|typescript|next\.?js|vue|ui\/ux/.test(toolCorpus)) scores['frontend-to-ai'] += 3;
+  if (/node|fastapi|distributed|postgres|docker|kubernetes/.test(toolCorpus)) scores['backend-to-ai'] += 2;
+  if (/spark|airflow|dbt|etl|pipeline|warehouse|kafka/.test(toolCorpus)) scores['data-eng-to-ai'] += 3;
+  if (/pandas|jupyter|statistics|experimentation|sql/.test(toolCorpus)) scores['ds-to-ai'] += 3;
+  if (/pytorch|fine-?tun|gpu|inference|mlflow/.test(toolCorpus)) scores['ml-to-ai'] += 3;
+
+  const ordered = (Object.keys(scores) as CareerTrackId[]).sort((a, b) => scores[b] - scores[a]);
+  const primaryTrack = ordered[0];
+  const secondaryTracks = ordered.slice(1, 3);
+  const meta = CAREER_TRACK_META[primaryTrack];
+
+  const expNote =
+    input.aiExperience === 'none'
+      ? 'Start with LLM APIs + structured outputs + your first end-to-end RAG pipeline before agent frameworks.'
+      : input.aiExperience === 'api-demos'
+        ? 'Focus next on Hybrid RAG, controlled agents/MCP, and automated evaluations to cross the production bar.'
+        : 'Double down on System Design, cost/latency benchmarks, and 69% AI-First evaluation rigor.';
+
+  return {
+    primaryTrack,
+    secondaryTracks,
+    searchPhase: input.searchPhase,
+    background: input.background,
+    aiExperience: input.aiExperience,
+    coreTools: input.coreTools,
+    methodologies: input.methodologies,
+    targetRole: input.targetRole.trim() || 'AI Engineer',
+    reason: `${meta.uniqueEdge} ${expNote}`,
+    completedAt: new Date().toISOString(),
+  };
+}
+
+export interface DemoPersonaPreset {
+  id: string;
+  label: string;
+  input: DiagnosticInput;
+}
+
+export const DEMO_DIAGNOSTIC_PERSONAS: readonly DemoPersonaPreset[] = [
+  {
+    id: 'persona-frontend',
+    label: 'Frontend / Full-Stack → AI',
+    input: {
+      background: 'fullstack',
+      aiExperience: 'api-demos',
+      coreTools: ['TypeScript / React', 'Node.js / Express', 'Docker & CI/CD', 'PostgreSQL / SQLite'],
+      methodologies: ['Product Discovery', 'Design Systems', 'Automated Testing'],
+      targetRole: 'Senior AI Product Engineer',
+      searchPhase: 'applying',
+    },
+  },
+  {
+    id: 'persona-backend',
+    label: 'Backend → AI Engineer',
+    input: {
+      background: 'backend',
+      aiExperience: 'api-demos',
+      coreTools: ['Python / FastAPI', 'Node.js / Go', 'PostgreSQL / Redis', 'Docker & Kubernetes'],
+      methodologies: ['API Design', 'Observability & SLAs', 'Distributed Systems'],
+      targetRole: 'AI Systems Engineer',
+      searchPhase: 'interviewing',
+    },
+  },
+  {
+    id: 'persona-data-eng',
+    label: 'Data Engineer → AI',
+    input: {
+      background: 'data-engineering',
+      aiExperience: 'none',
+      coreTools: ['Python / SQL', 'ETL Pipelines / Airflow / dbt', 'Vector DBs', 'Cloud & Docker'],
+      methodologies: ['Data Modeling', 'Pipeline Reliability', 'Search Indexing'],
+      targetRole: 'AI Data & RAG Engineer',
+      searchPhase: 'portfolio',
+    },
+  },
+  {
+    id: 'persona-data-sci',
+    label: 'Data Scientist → AI',
+    input: {
+      background: 'data-science',
+      aiExperience: 'api-demos',
+      coreTools: ['Python / Pandas', 'Evaluation & Metrics', 'Jupyter / SQL', 'LLM APIs'],
+      methodologies: ['Statistical Evals', 'A/B Experimentation', 'Error Analysis'],
+      targetRole: 'Applied AI Engineer',
+      searchPhase: 'exploring',
+    },
+  },
+  {
+    id: 'persona-ml-eng',
+    label: 'ML Engineer → AI',
+    input: {
+      background: 'ml-engineering',
+      aiExperience: 'production-ai',
+      coreTools: ['Python / FastAPI', 'PyTorch / Inference', 'Docker / Cloud / K8s', 'Vector DBs / Embeddings'],
+      methodologies: ['MLOps / Observability', 'Evaluation & Testing', 'API & System Architecture'],
+      targetRole: 'Staff AI Engineer',
+      searchPhase: 'interviewing',
+    },
+  },
+];
+
+const DIAGNOSTIC_STORAGE_KEY = 'career-intelligence:diagnostic:v1';
+const DIAGNOSTIC_DISMISSED_KEY = 'career-intelligence:diagnostic-dismissed:v1';
+
+export function readDiagnosticProfile(): DiagnosticProfile | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(DIAGNOSTIC_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && typeof parsed.primaryTrack === 'string'
+      ? (parsed as DiagnosticProfile)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeDiagnosticProfile(profile: DiagnosticProfile): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(DIAGNOSTIC_STORAGE_KEY, JSON.stringify(profile));
+    window.localStorage.removeItem(DIAGNOSTIC_DISMISSED_KEY);
+    window.dispatchEvent(new CustomEvent('ci:diagnostic-updated', { detail: profile }));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function readDiagnosticDismissed(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(DIAGNOSTIC_DISMISSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setDiagnosticDismissed(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(DIAGNOSTIC_DISMISSED_KEY, '1');
+  } catch {
+    // Ignore storage errors
+  }
+}

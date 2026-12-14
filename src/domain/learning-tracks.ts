@@ -334,6 +334,287 @@ export const LEARNING_TRACKS: readonly LearningTrack[] = [
       },
     ],
   },
+  {
+    id: 'backend-to-ai',
+    careerTrackId: 'backend-to-ai',
+    title: 'Backend → AI Engineer',
+    description: 'Leverage your API, concurrency, and systems strengths and add RAG, agents, and LLM evaluation (2–3 months).',
+    modules: [
+      {
+        title: '1. LLM APIs & Structured Outputs',
+        lessons: [
+          video(
+            'kgCrUtTO3sQ',
+            '21 AI Engineering Concepts',
+            'Jam With AI',
+            'Map how LLM calls, structured JSON outputs, retrieval, and evals integrate into backend services.',
+            2496,
+          ),
+          video(
+            'wd7TZ4w1mSw',
+            'RAG from Scratch - Part 1',
+            'LangChain',
+            'Build deterministic retrieval pipelines over chunked domain documents.',
+            313,
+          ),
+        ],
+      },
+      {
+        title: '2. Agent Orchestration & Protocols',
+        lessons: [
+          video(
+            'sNvuH-iTi4c',
+            'AI Agents in 38 Minutes',
+            'Marina Wyss',
+            'Design bounded agent tool loops and fallback handling for production reliability.',
+            2286,
+          ),
+          video(
+            'jGg_1h0qzaM',
+            'LangGraph Complete Course for Beginners',
+            'freeCodeCamp',
+            'Implement stateful multi-step workflows and human-in-the-loop checkpoints in Python.',
+            11391,
+          ),
+          video(
+            'tzrwxLNHtRY',
+            'Model Context Protocol Clearly Explained',
+            'Codebasics',
+            'Expose internal tools, databases, and APIs cleanly to AI clients via MCP.',
+            904,
+          ),
+        ],
+      },
+      {
+        title: '3. Evaluation, Guardrails & LLMOps',
+        lessons: [
+          course(
+            'evaluating-agents-backend',
+            'https://www.deeplearning.ai/courses/evaluating-ai-agents',
+            'Evaluating AI Agents',
+            'DeepLearning.AI',
+            'Create golden datasets and automated quality gates before shipping prompt or model upgrades.',
+            136 * 60,
+          ),
+          video(
+            '3DfV6URqrZA',
+            'NeMo Guardrails - Tame your LLM without Prompt Engineering',
+            'Coding Crashcourses',
+            'Enforce programmable rails against off-topic prompts and data leakage.',
+            1092,
+          ),
+          video(
+            '0jCss9xfOiw',
+            'AI System Design: 7 Patterns Explained in 17 Minutes',
+            'Jam With AI',
+            'Architect LLM gateways, semantic caches, cost budgets, and provider fallbacks.',
+            1031,
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'data-eng-to-ai',
+    careerTrackId: 'data-eng-to-ai',
+    title: 'Data Engineer → AI Engineer',
+    description: 'Turn ingestion, indexing, and pipeline reliability into production RAG and AI applications (3–4 months).',
+    modules: [
+      {
+        title: '1. Serving Layer & AI APIs',
+        lessons: [
+          video(
+            '7AMjmCTumuo',
+            'Python FastAPI Tutorial, Part 1',
+            'Corey Schafer',
+            'Expose batch and streaming retrieval pipelines behind clean async REST APIs.',
+            1433,
+          ),
+          video(
+            'kgCrUtTO3sQ',
+            '21 AI Engineering Concepts',
+            'Jam With AI',
+            'Connect your data-pipeline intuition to embeddings, RAG, agents, and evals.',
+            2496,
+          ),
+        ],
+      },
+      {
+        title: '2. Search, Chunking & Memory Architecture',
+        lessons: [
+          video(
+            'wd7TZ4w1mSw',
+            'RAG from Scratch - Part 1',
+            'LangChain',
+            'Design document ingestion, metadata filtering, and hybrid vector + lexical search.',
+            313,
+          ),
+          video(
+            'bK1clrG-boc',
+            'AI Agent Memory: 7 Types Explained in 12 Minutes',
+            'Jam With AI',
+            'Translate storage and caching architecture into short- and long-term agent memory.',
+            726,
+          ),
+          course(
+            'llm-zoomcamp-data',
+            'https://github.com/DataTalksClub/llm-zoomcamp',
+            'LLM Zoomcamp - Production RAG & Search',
+            'DataTalks.Club',
+            'Build and evaluate search-backed LLM apps from ingestion through monitoring.',
+            20 * 3600,
+          ),
+        ],
+      },
+      {
+        title: '3. Agents, Evals & LLMOps',
+        lessons: [
+          video(
+            'sKzL0wSN9vQ',
+            'How a Production AI Agent System Actually Works',
+            'Jam With AI',
+            'Integrate retrieval pipelines with agent tool use and production observability.',
+            701,
+          ),
+          course(
+            'evaluating-agents-data',
+            'https://www.deeplearning.ai/courses/evaluating-ai-agents',
+            'Evaluating AI Agents',
+            'DeepLearning.AI',
+            'Evaluate retrieval recall and end-to-end generation quality continuously.',
+            136 * 60,
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ds-to-ai',
+    careerTrackId: 'ds-to-ai',
+    title: 'Data Scientist → AI Engineer',
+    description: 'Carry your experimentation and evaluation strengths into production software systems (2–3 months).',
+    modules: [
+      {
+        title: '1. Engineering Foundations & APIs',
+        lessons: [
+          video(
+            '7AMjmCTumuo',
+            'Python FastAPI Tutorial, Part 1',
+            'Corey Schafer',
+            'Move beyond notebooks by packaging AI workflows into typed FastAPI services.',
+            1433,
+          ),
+          video(
+            'cvPEiPt7HXo',
+            'Large Language Model Operations (LLMOps) Explained',
+            'IBM Technology',
+            'Understand deployment, versioning, latency budgets, and production monitoring.',
+            415,
+          ),
+        ],
+      },
+      {
+        title: '2. Applied RAG & Agent Workflows',
+        lessons: [
+          video(
+            'wd7TZ4w1mSw',
+            'RAG from Scratch - Part 1',
+            'LangChain',
+            'Turn retrieval quality metrics into iterative search and chunking improvements.',
+            313,
+          ),
+          video(
+            'jGg_1h0qzaM',
+            'LangGraph Complete Course for Beginners',
+            'freeCodeCamp',
+            'Orchestrate deterministic and stateful multi-step LLM graphs in Python.',
+            11391,
+          ),
+          video(
+            'tzrwxLNHtRY',
+            'Model Context Protocol Clearly Explained',
+            'Codebasics',
+            'Standardize tool and data-source integrations across agent workflows.',
+            904,
+          ),
+        ],
+      },
+      {
+        title: '3. Evaluation & System Design Bar',
+        lessons: [
+          course(
+            'evaluating-agents-ds',
+            'https://www.deeplearning.ai/courses/evaluating-ai-agents',
+            'Evaluating AI Agents',
+            'DeepLearning.AI',
+            'Formalize golden datasets, LLM-as-judge calibration, and CI/CD eval gates.',
+            136 * 60,
+          ),
+          video(
+            '0jCss9xfOiw',
+            'AI System Design: 7 Patterns Explained in 17 Minutes',
+            'Jam With AI',
+            'Design production architectures bridging statistical rigor and product SLAs.',
+            1031,
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ml-to-ai',
+    careerTrackId: 'ml-to-ai',
+    title: 'ML Engineer → AI Engineer',
+    description: 'Fastest transition: adapt production ML infra to LLM orchestration, MCP, and agentic evals (4–6 weeks).',
+    modules: [
+      {
+        title: '1. Agentic Patterns & MCP',
+        lessons: [
+          video(
+            'e2zIr_2JMbE',
+            'Master ALL 20 Agentic AI Design Patterns',
+            'Mark Kashef',
+            'Compare routing, reflection, planning, and multi-agent architectures for real products.',
+            3821,
+          ),
+          video(
+            'tzrwxLNHtRY',
+            'Model Context Protocol Clearly Explained',
+            'Codebasics',
+            'Adopt open tool/context standards rather than custom glue code.',
+            904,
+          ),
+        ],
+      },
+      {
+        title: '2. LLM Evals, Safety & Specialized Tuning',
+        lessons: [
+          course(
+            'evaluating-agents-ml',
+            'https://www.deeplearning.ai/courses/evaluating-ai-agents',
+            'Evaluating AI Agents',
+            'DeepLearning.AI',
+            'Benchmark prompting vs. RAG vs. fine-tuning systematically.',
+            136 * 60,
+          ),
+          video(
+            '3DfV6URqrZA',
+            'NeMo Guardrails - Tame your LLM without Prompt Engineering',
+            'Coding Crashcourses',
+            'Implement low-latency policy rails around open or frontier models.',
+            1092,
+          ),
+          video(
+            'CcrC5zSv1iA',
+            'LLM Fine-Tuning Course - From Supervised FT to RLHF, LoRA, and Multimodal',
+            'freeCodeCamp',
+            'Apply targeted fine-tuning only where prompt/RAG evals justify custom weights.',
+            42986,
+          ),
+        ],
+      },
+    ],
+  },
 ];
 
 export const LEARNING_VIDEO_MATERIALS: Record<string, readonly LearningMaterial[]> = {

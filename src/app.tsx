@@ -8,15 +8,22 @@ import { CareerNavigation } from './components/career-navigation.tsx';
 import { BoardHeader } from './components/board-header.tsx';
 import type { EvaluationRepository } from './domain/grader/schema.ts';
 import { DeleteConfirmModal } from './components/delete-confirm-modal.tsx';
+import { DiagnosticOnboardingModal } from './components/diagnostic-onboarding-modal.tsx';
 import { useJobDetailNavigation } from './components/job-detail.tsx';
 import { JobSources } from './components/job-sources.tsx';
 import { JobModal } from './components/job-modal.tsx';
 import type { JobPreparationProps } from './components/job-preparation.tsx';
+import {
+  CAREER_TRACK_META,
+  readDiagnosticDismissed,
+  readDiagnosticProfile,
+  type DiagnosticProfile,
+} from './domain/ai-field-guide.ts';
 import type { ExcitementRating, HrScreenPlaybook } from './domain/hr-screen-playbook.ts';
 import type { HiringContact } from './domain/hiring-contact.ts';
 import { summarizeJobDescriptionDeterministic } from './domain/jd-summary.ts';
 import type { PreparationDraft } from './domain/prepared-documents.ts';
-import type { ProfileRepository } from './domain/profile.ts';
+import { withDesiredPositions, type ProfileRepository } from './domain/profile.ts';
 import type { RoadmapRepository } from './domain/roadmap.ts';
 import type { PdfExtractorPort } from './domain/pdf/contract.ts';
 import type { PreferenceSignal } from './domain/preferences.ts';
@@ -96,8 +103,55 @@ export function App({ repository, profileRepository, roadmapRepository, evaluati
   const [editingJob, setEditingJob] = React.useState<JobApplication | null>(null);
   const deleteTriggerRef = React.useRef<HTMLElement | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<JobApplication | null>(null);
+  const [diagnosticOpen, setDiagnosticOpen] = React.useState(false);
+  const diagnosticCheckedRef = React.useRef(false);
   const [toastMessage, setToastMessage] = React.useState<string | null>(null);
   const toastTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    if (diagnosticCheckedRef.current || loading || !onboarding.profileState) return;
+    diagnosticCheckedRef.current = true;
+    const isTrulyEmpty =
+      repository.mode === 'personal'
+      && applications.length === 0
+      && !declaredProfile?.targetRole?.trim()
+      && !(onboarding.profileState.documents?.length)
+      && !(onboarding.profileState.evidence?.length);
+    if (isTrulyEmpty && !readDiagnosticProfile() && !readDiagnosticDismissed()) {
+      setDiagnosticOpen(true);
+    }
+  }, [loading, onboarding.profileState, repository.mode, applications.length, declaredProfile?.targetRole]);
+
+  const handleDiagnosticComplete = async (
+    result: DiagnosticProfile,
+    options: { prefillEmptyProfile: boolean; appendRoadmapMilestones: boolean },
+  ) => {
+    if (options.prefillEmptyProfile && profileRepository && onboarding.profileState) {
+      const current = onboarding.profileState.profile;
+      const mergedRole = current.targetRole?.trim()
+        ? current
+        : withDesiredPositions(current, [result.targetRole]);
+      const nextProfile = {
+        ...mergedRole,
+        skills: mergedRole.skills?.trim() ? mergedRole.skills : result.coreTools.join(', '),
+      };
+      if (nextProfile.targetRole !== current.targetRole || nextProfile.skills !== current.skills) {
+        const saved = await profileRepository.change({ type: 'save', profile: nextProfile });
+        onboarding.syncOnboarding(saved);
+      }
+    }
+    let addedMilestones = 0;
+    if (options.appendRoadmapMilestones && roadmapRepository) {
+      try {
+        const res = await roadmapRepository.appendAiTransitionMilestones();
+        addedMilestones = res.addedCount;
+      } catch {
+        // Non-blocking: user can still append from #/roadmap
+      }
+    }
+    const suffix = addedMilestones > 0 ? ` (+${addedMilestones} roadmap milestones)` : '';
+    showToast(`Personalized track active: ${CAREER_TRACK_META[result.primaryTrack].title}${suffix}`);
+  };
 
   const showToast = React.useCallback((message: string) => {
     setToastMessage(message);
@@ -337,6 +391,8 @@ export function App({ repository, profileRepository, roadmapRepository, evaluati
         analysisJobId={analysisJobId}
         onSelectAnalysisJobId={setAnalysisJobId}
         analysisFocusToken={analysisFocusToken}
+        mode={repository.mode}
+        onOpenDiagnostic={() => setDiagnosticOpen(true)}
       />}
 
       <JobModal
@@ -372,6 +428,15 @@ export function App({ repository, profileRepository, roadmapRepository, evaluati
         returnFocusTo={deleteTriggerRef.current}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={actions.handleConfirmDelete}
+      />
+
+      <DiagnosticOnboardingModal
+        open={diagnosticOpen}
+        onOpenChange={setDiagnosticOpen}
+        initialProfile={readDiagnosticProfile()}
+        canPrefillProfile={Boolean(profileRepository)}
+        canAppendRoadmap={Boolean(roadmapRepository)}
+        onComplete={handleDiagnosticComplete}
       />
     </div>
   );

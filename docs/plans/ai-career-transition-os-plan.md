@@ -40,9 +40,9 @@ When a new user downloads `career-intelligence-public` fresh and opens it locall
   - [x] Add **Ask Assistant (Global Board Copilot)** button to the Applications Board & Table toolbar backed by `POST /api/assistant/board`, treating every saved application (`applications` + `job_summary` + `status` + `hiringContact` + Drive `historicalCompanies`) as a Hybrid RAG document (`qwen3-embedding:0.6b` + lexical + `gemma4:e2b`).
 
 ### Horizon 2 — Full Product Onboarding for New Users
-- [ ] **Phase 4 — Diagnostic Interview Wizard & Deterministic Track Engine:**
-  - First-run onboarding wizard for empty workspaces (`career-intelligence-public`), outputting `DiagnosticProfile` and personalizing Learning + Skill Radar + optional Roadmap additions.
-- [ ] **Phase 5 — Full 5-Track Catalog & Playlists:**
-  - Add curated playlists and reading sets for `Backend → AI`, `Data Engineer → AI`, `Data Scientist → AI`, and `ML Engineer → AI`.
-- [ ] **Phase 6 — Product Packaging & Guided Demo Personas:**
-  - Persona switcher in Demo mode (`Frontend → AI`, `Backend → AI`, `Data → AI`) + updated public README/diagrams.
+- [x] **Phase 4 — Diagnostic Interview Wizard & Deterministic Track Engine:**
+  - First-run onboarding wizard for empty workspaces (`career-intelligence-public`), outputting `DiagnosticProfile` and personalizing Learning + Skill Radar + opt-in additive-only Roadmap additions.
+- [x] **Phase 5 — Full 5-Track Catalog & Playlists:**
+  - Curated playlists and track-tagged reading sets for `Frontend / Full-Stack → AI`, `Backend → AI`, `Data Engineer → AI`, `Data Scientist → AI`, and `ML Engineer → AI`.
+- [x] **Phase 6 — Product Packaging & Guided Demo Personas:**
+  - 5-track persona switcher in Demo mode (`Frontend / Full-Stack → AI`, `Backend → AI`, `Data Engineer → AI`, `Data Scientist → AI`, `ML Engineer → AI`) + updated public README.

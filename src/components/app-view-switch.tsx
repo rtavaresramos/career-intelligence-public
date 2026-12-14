@@ -17,7 +17,7 @@ import type { PdfExtractorPort } from '../domain/pdf/contract.ts';
 import type { PreferenceSignal } from '../domain/preferences.ts';
 import type { Profile, ProfileRepository, ProfileState } from '../domain/profile.ts';
 import type { RoadmapRepository } from '../domain/roadmap.ts';
-import type { JobApplication, JobStatus } from '../domain/types.ts';
+import type { JobApplication, JobStatus, ApplicationMode } from '../domain/types.ts';
 import { CiStatus, ViewEnter, viewEntranceFor } from '../motion.ts';
 import { CurriculumAnalysis } from './curriculum-analysis.tsx';
 import { JobBoard, type JobBoardProps } from './job-board.tsx';
@@ -76,6 +76,8 @@ interface AppViewSwitchProps {
   analysisJobId: string;
   onSelectAnalysisJobId: (id: string) => void;
   analysisFocusToken?: number;
+  mode?: ApplicationMode;
+  onOpenDiagnostic?: () => void;
 }
 
 export function AppViewSwitch({
@@ -124,6 +126,8 @@ export function AppViewSwitch({
   analysisJobId,
   onSelectAnalysisJobId,
   analysisFocusToken,
+  mode,
+  onOpenDiagnostic,
 }: AppViewSwitchProps) {
   const section = profileSectionForRoute(route);
   const showAnalysis = journey.unlocks.grader && Boolean(profileRepository || evaluationRepository);
@@ -198,7 +202,7 @@ export function AppViewSwitch({
       />
     );
   } else if (route === LEARNING_ROUTE) {
-    view = <LearningView profile={profile} />;
+    view = <LearningView profile={profile} mode={mode} onOpenDiagnostic={onOpenDiagnostic} />;
   } else if (route === OVERVIEW_ROUTE) {
     view = (
       <OverviewView
